@@ -99,8 +99,10 @@ describe('sanitizeArticleHtml', () => {
   });
 
   it('drops scripts, handlers, styles, embeds, forms, and unsafe URLs', () => {
+    // srcdoc: happy-dom loads iframes even in DOMParser documents (browsers keep those inert),
+    // and one with a src logs an error because frame loading is off in tests.
     const out = clean(
-      '<p style="color:red" onclick="x()">Text<script>alert(1)</script></p><iframe title="embed"></iframe>' +
+      '<p style="color:red" onclick="x()">Text<script>alert(1)</script></p><iframe title="embed" srcdoc="<p>Ad</p>"></iframe>' +
         '<a href="javascript:alert(1)">bad</a><img src="javascript:alert(1)"><form><input value="x"></form><svg><a href="#"></a></svg>',
     );
     expect(out).toBe('<p>Text</p><a>bad</a>');
