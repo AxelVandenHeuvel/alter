@@ -72,13 +72,14 @@ test('a saved recipe view comes back on reload and turns off with its switch', a
   expect(await site.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
 });
 
-test('suggestions fit the page: the article or recipe view where there is one', async ({ site, serviceWorker }) => {
+test('suggestions fit the page: the recipe view where there is one, without repeating a default', async ({ site, serviceWorker }) => {
   await site.goto('https://alter.test/article');
   const panel = await openFloatingPanel(site, serviceWorker);
-  await expect(panel.locator('.suggestion').first()).toHaveText('Show just the article');
-  await expect(panel.getByRole('button', { name: 'Hide the sidebar' })).toBeVisible();
+  // "Show just the article" is already one of the defaults, so this page adds only what else fits it.
+  await expect(panel.getByTestId('page-suggestions').locator('.suggestion')).toHaveText(['Hide the sidebar']);
+  await expect(panel.getByTestId('defaults').getByRole('button', { name: 'Show just the article' })).toBeVisible();
 
   await site.goto('https://alter.test/recipe');
   const recipePanel = await openFloatingPanel(site, serviceWorker);
-  await expect(recipePanel.locator('.suggestion').first()).toHaveText('Show just the recipe');
+  await expect(recipePanel.getByTestId('page-suggestions').locator('.suggestion').first()).toHaveText('Show just the recipe');
 });

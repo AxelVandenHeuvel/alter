@@ -11,10 +11,10 @@ const usage = (model: string, tokens: Partial<{ input: number; output: number; w
 
 describe('costOf', () => {
   it('prices input, output, and cache reads and writes', () => {
-    // Sonnet 5.5: $2 in, $10 out, $0.20 cache reads, cache writes at 1.25x input.
+    // Sonnet 5.5: $2 in, $10 out, $0.10 cache reads, cache writes at 1.25x input.
     expect(costOf(usage('claude-sonnet-5-5', { input: 1_000_000 }))).toBeCloseTo(2);
     expect(costOf(usage('claude-sonnet-5-5', { output: 1_000_000 }))).toBeCloseTo(10);
-    expect(costOf(usage('claude-sonnet-5-5', { read: 1_000_000 }))).toBeCloseTo(0.2);
+    expect(costOf(usage('claude-sonnet-5-5', { read: 1_000_000 }))).toBeCloseTo(0.1);
     expect(costOf(usage('claude-sonnet-5-5', { write: 1_000_000 }))).toBeCloseTo(2.5);
     expect(costOf(usage('claude-opus-5-5', { input: 1000, output: 1000 }))).toBeCloseTo(0.024);
   });

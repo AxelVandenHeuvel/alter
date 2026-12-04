@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatCost } from '../../../agent/pricing';
 import { plural } from '../../../lib/format';
 import { deleteAllPatches, type SiteSummary } from '../../../lib/patches';
 import { clearApiKey, getApiKey } from '../../../lib/secrets';
-import { LOOKS, MODELS, updateSettings, type Settings } from '../../../lib/settings';
+import { LOOKS, MAX_DEFAULT_LENGTH, MAX_DEFAULTS, MODELS, STARTER_DEFAULTS, updateSettings, type Settings } from '../../../lib/settings';
 import { RELEASES_PAGE } from '../../../lib/updates';
 import { useSiteSummaries, useSpend, useToggleShortcut } from '../hooks';
 import { ApiKeyForm } from './ApiKeyForm';
-import { CheckIcon, ExternalIcon } from './icons';
+import { CheckIcon, CloseIcon, ExternalIcon } from './icons';
 import { openExtensionDetails } from './ScriptSetup';
 import { Toggle } from './Toggle';
 
@@ -15,12 +15,15 @@ export function SettingsView({
   settings,
   scriptsAvailable,
   update,
+  focusDefaults = false,
   onKeyChanged,
 }: {
   settings: Settings;
   scriptsAvailable: boolean | null;
   /** A newer release's version, when one is out. */
   update: string | null;
+  /** Opened to edit the defaults: scroll to them and get ready to add one. */
+  focusDefaults?: boolean;
   onKeyChanged: () => void;
 }) {
   const [keyHint, setKeyHint] = useState<string | null | undefined>(undefined);
@@ -79,6 +82,8 @@ export function SettingsView({
               <p className="muted">Stored only in this browser profile and sent only to Anthropic.</p>
             </div>
       </section>
+
+      <DefaultsSection defaults={settings.defaults} focus={focusDefaults} />
 
       <UsageSection limit={settings.monthlyLimit} />
 
@@ -306,5 +311,102 @@ function UsageSection({ limit }: { limit: number | null }) {
         Anthropic Console is the final word.
       </p>
     </section>
+  );
+}
+
+/** The user's own requests for every site: offered in one click when Alter opens, and above the message box. */
+function DefaultsSection({ defaults, focus }: { defaults: string[]; focus: boolean }) {
+  const section = useRef<HTMLElement>(null);
+  const addField = useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = useState('');
+  const full = defaults.length >= MAX_DEFAULTS;
+
+  useEffect(() => {
+    if (!focus) return;
+    section.current?.scrollIntoView({ block: 'start' });
+    addField.current?.focus({ preventScroll: true });
+  }, [focus]);
+
+  const save = (next: string[]) => void updateSettings({ defaults: next });
+  const add = () => {
+    if (!draft.trim() || full) return;
+    save([...defaults, draft]);
+    setDraft('');
+  };
+
+  return (
+    <section className="settings-section" ref={section} data-testid="defaults-settings">
+      <h3>Your defaults</h3>
+      <p className="muted">Requests you make on many sites. They're one click away whenever you open Alter, on every site.</p>
+      {defaults.length > 0 && (
+        <ul className="default-list">
+          {defaults.map((text, index) => (
+            <DefaultRow
+              key={text}
+              text={text}
+              onChange={(value) => save(defaults.map((d, i) => (i === index ? value : d)).filter((d) => d.trim()))}
+              onRemove={() => save(defaults.filter((_, i) => i !== index))}
+            />
+          ))}
+        </ul>
+      )}
+      <form
+        className="default-add"
+        onSubmit={(event) => {
+          event.preventDefault();
+          add();
+        }}
+      >
+        <input
+          ref={addField}
+          className="input"
+          value={draft}
+          maxLength={MAX_DEFAULT_LENGTH}
+          disabled={full}
+          placeholder={full ? `Up to ${MAX_DEFAULTS} defaults` : 'Add one, like “Use a serif font”'}
+          onChange={(e) => setDraft(e.target.value)}
+          aria-label="New default"
+        />
+        <button className="button secondary small" type="submit" disabled={full || !draft.trim()}>
+          Add
+        </button>
+      </form>
+      {defaults.length === 0 && (
+        <button className="button ghost small default-restore" type="button" onClick={() => save(STARTER_DEFAULTS)}>
+          Use the suggested ones
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** One default, edited in place: saved on Enter or when the field loses focus, and removed if emptied. */
+function DefaultRow({ text, onChange, onRemove }: { text: string; onChange: (value: string) => void; onRemove: () => void }) {
+  const [draft, setDraft] = useState(text);
+  const commit = () => {
+    if (draft.trim() !== text) onChange(draft);
+  };
+  return (
+    <li className="default-row" data-testid="default-row">
+      <input
+        className="default-input"
+        value={draft}
+        maxLength={MAX_DEFAULT_LENGTH}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key === 'Escape' && draft !== text) {
+            // Undo the edit rather than tucking the panel away.
+            e.preventDefault();
+            setDraft(text);
+          }
+        }}
+        aria-label={`Edit “${text}”`}
+      />
+      <button className="icon-button default-remove" type="button" onClick={onRemove} aria-label={`Remove “${text}”`} title="Remove">
+        <CloseIcon size={12} />
+      </button>
+    </li>
   );
 }

@@ -8,6 +8,7 @@ import { getApiKey } from '../../lib/secrets';
 import { getSettings, updateSettings } from '../../lib/settings';
 import { captureArea, type Attachment } from './attachments';
 import { Composer } from './components/Composer';
+import { DefaultsBar } from './components/DefaultsBar';
 import { EmptyState } from './components/EmptyState';
 import { ArrowLeftIcon, CloseIcon, MinusIcon, PauseIcon, SettingsIcon } from './components/icons';
 import { Logo } from './components/Logo';
@@ -50,6 +51,12 @@ async function createProvider(): Promise<ModelProvider> {
 
 export function App() {
   const [view, setView] = useState<'chat' | 'settings'>('chat');
+  /** Settings was opened to edit the defaults. */
+  const [editingDefaults, setEditingDefaults] = useState(false);
+  const openSettings = (defaults = false) => {
+    setEditingDefaults(defaults);
+    setView('settings');
+  };
   const update = useAvailableUpdate();
   const tab = usePanelTab();
   const settings = useSettings();
@@ -157,7 +164,7 @@ export function App() {
             <button
               className={`icon-button ${update ? 'has-update' : ''}`}
               type="button"
-              onClick={() => setView('settings')}
+              onClick={() => openSettings()}
               aria-label={update ? `Settings (version ${update} is available)` : 'Settings'}
               title={update ? `Settings: version ${update} is available` : 'Settings'}
             >
@@ -198,7 +205,13 @@ export function App() {
       {/* Keyed by view, so switching between the conversation and Settings starts at the top. */}
       <main className="main" key={view}>
         {view === 'settings' ? (
-          <SettingsView settings={settings} scriptsAvailable={scriptsAvailable} update={update} onKeyChanged={refreshKey} />
+          <SettingsView
+            settings={settings}
+            scriptsAvailable={scriptsAvailable}
+            update={update}
+            focusDefaults={editingDefaults}
+            onKeyChanged={refreshKey}
+          />
         ) : !ready ? (
           <Onboarding settings={settings} onKeySaved={refreshKey} />
         ) : !hostname ? (
@@ -214,12 +227,21 @@ export function App() {
             onCompare={(showOriginal) => void askPageIfPresent(conversation.tabId, { type: 'alter:compare', showOriginal })}
           />
         ) : (
-          <EmptyState tabId={tab!.id} hostname={hostname} onPick={(text) => void send(text)} />
+          <EmptyState
+            tabId={tab!.id}
+            hostname={hostname}
+            defaults={settings.defaults}
+            onPick={(text) => void send(text)}
+            onEditDefaults={() => openSettings(true)}
+          />
         )}
       </main>
 
       {inChat && (
         <footer className="footer">
+          {hasThread && settings.defaults.length > 0 && (
+            <DefaultsBar defaults={settings.defaults} disabled={conversation?.running ?? false} onPick={(text) => void send(text)} />
+          )}
           <Composer
             placeholder={hasThread ? 'Ask for a tweak…' : 'Describe a change…'}
             running={conversation?.running ?? false}

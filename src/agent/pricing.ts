@@ -10,9 +10,10 @@ interface Rates {
 /** Writing to the prompt cache (5-minute entries, which Alter uses) costs 1.25x the input rate. */
 const CACHE_WRITE_MULTIPLIER = 1.25;
 
-/** Anthropic's published prices for the models Alter offers. */
+/** Anthropic's published prices for the models Alter offers, and Opus, which it used to. */
 const PRICES: Record<string, Rates | ((promptTokens: number) => Rates)> = {
-  'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.2 },
+  // Sonnet 5.5 reads from the cache at 0.05x its input price, half the usual 0.1x.
+  'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.1 },
   'claude-opus-5-5': { input: 4, output: 20, cacheRead: 0.2 },
   // Haiku 5.5 costs more per token once a prompt is over 100K tokens.
   'claude-haiku-5-5': (promptTokens) =>

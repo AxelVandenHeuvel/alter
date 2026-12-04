@@ -46,7 +46,10 @@ Your saved changes and key are kept, since Chrome ties them to that folder.
 
 - Alter floats over the page without moving it.
   Drag it by its title, and shrink it with –.
-- The suggestions in an empty panel fit the page: "Show just the recipe" on recipe pages, "Show just the article" on articles, a light theme for pages that are already dark.
+- **Your defaults** are requests you make on many sites, like "Create a dark mode" or "Show just the article", ready in one click when you open Alter on any site.
+  During a conversation they stay above the message box.
+  Alter starts you with a few; add, edit, or remove them in Settings (or with **Edit** next to them).
+- Under them, an empty panel suggests what fits the page: "Show just the recipe" on recipe pages, a light theme for pages that are already dark, hiding a sidebar where there is one.
 - A preview shows its title and status, with **Discard** and **Save** below.
   Click the title for the details: what the change does and its code.
   A preview that isn't working, or has nothing to change on the page, says so without opening it.
@@ -77,7 +80,8 @@ Background worker: registers the page agent at document_start on hosts with save
 - **Provider interface** (`src/agent/provider.ts`): the loop is provider-neutral.
   A conversation's transcript stays with the provider and model that wrote it; switching starts a new transcript and sends the page again.
   `AnthropicProvider` uses strict tool use, adaptive thinking, prompt caching, and server-side refusal fallbacks.
-  Claude Sonnet 5.5 is the default; Haiku 5.5 (cheapest) and Opus 5.5 (most capable) can be picked in Settings.
+  Claude Haiku 5.5 is the default, and Sonnet 5.5 (smarter, up to 20 times the cost) can be picked in Settings.
+  Opus isn't offered: restyling a page doesn't need it, and it costs far more.
 - **Design rules**: the system prompt (`src/agent/prompt.ts`, "Making changes look good") tells Claude to start from the site's own fonts, colors, and design tokens, and to meet a short list of quality rules: readable contrast, comfortable type, one spacing scale, a coherent palette, working hover and focus states, no layout breakage, and restraint.
   Fixes blend in, added elements match the site, and a new look the user asks for is applied as one coherent design.
   The rules are part of the cached prompt, so they add no noticeable time.
@@ -191,7 +195,7 @@ Results, screenshots, and transcripts go to `eval-results/<time>/report.html`, c
 - It needs `ANTHROPIC_API_KEY` in `.env.local`; use a key from a workspace with a spending limit.
   A full run costs about $2 and takes about 5 minutes.
 - The browser profile is kept in `.eval-profile`, so sign-ins and cookie choices made with `npm run eval:login` last.
-- `npm run eval -- hn-* google-light` runs only some cases, `--skip x-*` leaves some out, `--model opus` changes Alter's model, and `--repeat 3` runs each case several times, since results vary from run to run.
+- `npm run eval -- hn-* google-light` runs only some cases, `--skip x-*` leaves some out, `--model sonnet` changes Alter's model, and `--repeat 3` runs each case several times, since results vary from run to run.
 
 ### Releasing
 

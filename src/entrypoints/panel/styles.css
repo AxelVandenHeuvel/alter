@@ -250,6 +250,58 @@ kbd {
   border-top: 1px solid var(--border);
 }
 
+/* Your defaults during a conversation: one row of chips that scrolls sideways when they don't fit. */
+.defaults-bar {
+  display: flex;
+  gap: 6px;
+  margin: -2px 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.defaults-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.defaults-bar--after {
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+.defaults-bar--before {
+  mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+
+.defaults-bar--before.defaults-bar--after {
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
+.default-chip {
+  flex-shrink: 0;
+  max-width: 220px;
+  height: 26px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: background-color 100ms ease, color 100ms ease, border-color 100ms ease;
+}
+
+.default-chip:hover:not(:disabled) {
+  background: var(--bg-muted);
+  color: var(--text);
+}
+
+.default-chip:disabled {
+  opacity: 0.5;
+}
+
 .footer-hint {
   margin: 6px 2px 0;
   font-size: 12px;
@@ -562,16 +614,32 @@ kbd {
   margin-top: 16px;
 }
 
-.suggestions:not(.suggestions--ready) {
-  visibility: hidden;
+/* Suggestions that fit the page arrive once it has been read. */
+.suggestions--page {
+  margin-top: 12px;
+  animation: fade-in 160ms ease-out;
 }
 
-.suggestions--ready {
-  animation: fade-in 160ms ease-out;
+/* The label, with the way to change the list at the other end. */
+.suggestions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 20px;
+}
+
+.suggestions-header .button {
+  height: 22px;
 }
 
 .suggestions ul {
   margin: 4px -8px 0;
+}
+
+.empty .suggestions-empty {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text-faint);
 }
 
 .suggestion {
@@ -1633,6 +1701,67 @@ kbd {
 
 .site-row .button {
   flex-shrink: 0;
+}
+
+/* Your defaults, edited in place */
+
+.default-list {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.default-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px;
+}
+
+.default-row + .default-row {
+  border-top: 1px solid var(--border);
+}
+
+/* Reads as text until it's being edited. */
+.default-input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  outline: none;
+  text-overflow: ellipsis;
+  transition: border-color 100ms ease, background-color 100ms ease;
+}
+
+.default-input:hover {
+  background: var(--bg-subtle);
+}
+
+.default-input:focus {
+  border-color: var(--text-faint);
+  background: var(--bg);
+}
+
+.default-remove {
+  color: var(--text-faint);
+}
+
+.default-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.default-add .button {
+  flex-shrink: 0;
+}
+
+.default-restore {
+  align-self: flex-start;
 }
 
 /* Setup */

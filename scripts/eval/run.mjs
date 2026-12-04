@@ -10,7 +10,7 @@
 //   npm run eval                       every case
 //   npm run eval -- hn-dark x-*        only these cases (* matches anything)
 //   npm run eval -- --skip x-*         every case but these
-//   npm run eval -- --model opus       Alter uses this model: sonnet (default), haiku, or opus
+//   npm run eval -- --model sonnet     Alter uses this model: haiku (default) or sonnet
 //   npm run eval -- --concurrency 2    cases at once (default 3)
 //   npm run eval -- --repeat 3         run each case 3 times (results vary from run to run)
 //   npm run eval -- --login            open the eval profile to sign in and accept cookie banners
@@ -33,12 +33,12 @@ const PORT = 9350;
 const CASE_TIMEOUT_MS = Number(process.env.EVAL_CASE_TIMEOUT_MS ?? 6 * 60_000);
 /** Pages keep loading things after the load event; give them a moment before measuring. */
 const SETTLE_MS = 3000;
-const MODELS = { sonnet: 'claude-sonnet-5-5', haiku: 'claude-haiku-5-5', opus: 'claude-opus-5-5' };
+const MODELS = { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-5' };
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function parseArgs(argv) {
-  const options = { model: 'sonnet', concurrency: 3, repeat: 1, login: false, patterns: [], skip: [] };
+  const options = { model: 'haiku', concurrency: 3, repeat: 1, login: false, patterns: [], skip: [] };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--model') options.model = argv[++i];
