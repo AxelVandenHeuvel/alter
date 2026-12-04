@@ -50,9 +50,9 @@ Four of the five failing cases come from this.
 - When capture fails (the tab isn't showing, or the permission is missing), Alter works as it does today, and the instructions tell it that it hasn't seen the page.
 - Alter's own widget covers part of the page, so we hide it during the capture.
 - A screenshot can show more than the page text Alter already sends, so the privacy policy has to say this, and a setting turns it off.
-- Each screenshot is about 1,500 tokens, roughly half a cent on Sonnet.
+- Each screenshot is about 1,500 tokens, a fraction of a cent on Haiku (roughly half a cent on Sonnet).
   Prompt caching keeps earlier screenshots cheap.
-  A typical request has 2-3 screenshots, so about 1-2 cents more, and about a second more per round.
+  A typical request has 2-3 screenshots, so well under a cent more on Haiku, and about a second more per round.
 
 **How we'd know it worked.**
 
@@ -104,17 +104,83 @@ It's worth it once people outside developer circles ask for it.
 - A 128px icon drawn at 96px with transparent padding, readable on the store's white page.
 - The update check (`src/lib/updates.ts`) turned off for store installs, since the store updates them.
 
+## Ideas to set Alter apart
+
+From research in December 2026 into competing tools, what people ask to change on websites, new browser features, and who Alter could serve best.
+None of this is scheduled yet; it's the list to pick the next items from, in rough order of impact for the effort.
+
+**Where Alter stands.**
+The "describe a change" category is crowded but shallow: a dozen or more extensions, most with a few hundred users or fewer.
+The real competitor is [Tweeks](https://hn.svelte.dev/item/45916525) (YC W25), and Sider has a similar feature in its paid plan.
+Their users' main complaints are ones Alter already answers:
+
+| Complaint about competitors | Alter today |
+|---|---|
+| Changes silently break when the site updates | The health report shows when a saved change no longer matches |
+| Generated changes often fail or look wrong | The visual check measures contrast and layout and has Claude fix problems |
+| Broad permissions, required sign-ups, prompt injection | Your own key, no account, scripts can't reach the network, sensitive sites blocked |
+| Slow (Tweeks takes 60-180 seconds) | Built-in dark mode and reader view, CSS before scripts |
+
+That suggests a pitch: the one that keeps working and doesn't break your page.
+Arc [stops working on December 22, 2026](https://9to5mac.com/2026/10/22/arc-browser-gets-a-sunset-date-and-users-have-two-months-to-move-on/), so people who used its Boosts to restyle sites are looking for something else.
+
+**Do first.**
+
+1. **Presets for the most-changed sites.**
+   Written and tested once, applied in one click, with no request to the model.
+   YouTube (Shorts, feed, end screens, autoplay), X (Following feed only, hide counts), LinkedIn (promoted posts), Google (AI Overviews and extra panels), Reddit (keyword filters).
+   This is where demand is strongest: Unhook alone has about 1M users, and a dozen or more extensions hide Google's AI Overviews.
+   They also work without an API key, so they're the core of a free version.
+2. **Self-repairing saved changes.**
+   When a site changes and a saved change stops matching (the health report already sees selectors matching nothing), re-run the original request and offer the new version.
+   The eval can replay this.
+   Breakage is the most common complaint about Tweeks and Sider, and Sider only has detecting it planned, so this is the hardest advantage to copy.
+3. **Rules across sites.**
+   Defaults that can be turned on everywhere: "dark mode everywhere", "never autoplay video", "on every news site, hide comments".
+   The type of page can come from the schema.org data most pages carry (NewsArticle, Recipe, Product) or from Readability.
+   Competitors work one site at a time.
+4. **A reading profile that follows you.**
+   Set text size, spacing, line length, a minimum contrast, and larger click targets once; Alter applies them on every site and the visual check confirms each site meets them.
+   This is the honest version of accessibility overlays, which the FTC fined accessiBe $1M over: the user controls it, and it never claims to make a site compliant.
+   Offer spacing presets based on [WCAG's text-spacing values](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing) rather than a "dyslexia font", which [studies don't support](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5629233/).
+5. **Calm mode.**
+   Stop animation, autoplay, carousels, and sticky popups, and hide feeds and like counts.
+   Optionally, a short wait before it can be turned off, and schedules such as work hours only.
+   Feed blockers like News Feed Eradicator and Unhook cover a handful of sites; Alter can do it on any.
+
+**Next.**
+
+6. **Version history for each change.**
+   Every saved revision with its date, undo, and when it stopped matching the page.
+   It's cheap, and gives self-repair a known-good version to start from.
+7. **Import and export in Stylus and Tampermonkey formats.**
+   CSS as `.user.css`, scripts as `.user.js`, and imported scripts approved again before they run.
+   People moving from those tools, or from Arc, can bring their changes, and nobody is locked in.
+8. **Safe sharing.**
+   Share CSS and settings freely, as a link or a file pinned to its exact content, with no automatic updates.
+   Scripts travel as source only and must be read and approved again.
+   Design around what went wrong elsewhere: [Stylish sold its users' browsing history](https://robertheaton.com/2018/08/16/stylish-is-back-and-you-still-shouldnt-use-it/), a [compromised Greasy Fork account pushed card-skimming code](https://www.waze.com/discuss/t/urgent-two-scripts-were-compromised-on-feb-1-please-read-if-you-use-scripts/365499), and Arc gave up on sharing Boosts.
+9. **New since your last visit.**
+   Use the data Alter already captures to mark new comments, new listings, or a price that dropped since the last visit.
+10. **Click to hide, without the model.**
+    uBlock Origin Lite on Chrome lost its element picker, and Alter's area selection is most of what's needed.
+    Another feature that works without a key.
+
+**Watch, don't build yet.**
+WebMCP, which lets a site offer tools to AI agents in the browser, is an early experiment.
+
+**Out of bounds**, though people ask for them a lot: getting around ads and paywalls, bulk downloading, auto-clicking, and auto-dismissing cookie banners.
+Hiding a cookie banner with CSS is fine.
+
 ## Later
 
-- **Self-repairing saved changes.**
-  When a site changes and a saved change stops matching (the health report already sees selectors matching nothing), re-run the original request and offer the new version.
-  The eval can replay this.
-  It matters most once people have saved changes that sites break, so it comes after shipping.
 - **Firefox build.**
   Firefox has `userScripts` as an optional permission and a sidebar instead of a side panel.
 - **Models on the user's computer.**
   An Ollama version was built and removed: it was too slow to be worth it while Claude is this cheap.
-  Worth another look if local models get much faster.
+  Chrome's built-in Gemini Nano needs no download from Alter and has been available to extensions since Chrome 138, but its context window is small, it needs a capable desktop (22 GB free, more than 4 GB of video memory or 16 GB of RAM), and models that small can't write good changes on their own.
+  It could still handle narrow choices, like picking a preset or which of a few elements to hide.
+  Worth another look if local models get much better.
 - **MCP.**
   Discussed and put off.
   Revisit once the core is shipped.
@@ -126,3 +192,4 @@ It's worth it once people outside developer circles ask for it.
   A hosted free tier, or a shared library of changes for popular sites, would make Alter usable without a key.
   It also means running a server, paying for usage, and handling accounts.
   Decide before the store listing, since it changes the onboarding and the privacy policy.
+  Two shapes that could work: free users get what needs no model (presets, dark mode, reader view, click to hide, calm mode) and add a key for anything else; or a hosted Haiku tier with a monthly cap, at roughly $0.20 per user for 50 requests (an estimate, not measured).
