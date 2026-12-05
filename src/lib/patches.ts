@@ -46,6 +46,8 @@ export interface Patch extends PatchContent {
   enabled: boolean;
   model: string;
   createdAt: number;
+  /** The ready-made change this was saved from (see presets.ts), and which version of it. */
+  preset?: { id: string; version: number };
 }
 
 const PREFIX = 'patches:';
@@ -81,7 +83,7 @@ let writes: Promise<unknown> = Promise.resolve();
  * Read, change, and write a hostname's list, one change at a time, so quick
  * successive edits (toggling two changes in a row) can't overwrite each other.
  */
-function modifyPatches(hostname: string, change: (patches: Patch[]) => Patch[]): Promise<void> {
+export function modifyPatches(hostname: string, change: (patches: Patch[]) => Patch[]): Promise<void> {
   const run = writes.then(async () => setPatches(hostname, change(await getPatches(hostname))));
   writes = run.catch(() => undefined);
   return run;

@@ -144,6 +144,56 @@ export const SHOP_HTML = `<!doctype html>
   <script>document.getElementById('sign-in').addEventListener('click', () => document.getElementById('login').showModal());</script>
 </body></html>`;
 
+/**
+ * YouTube search results, shaped like the real page in December 2026 (its tag names and the
+ * attributes the presets rely on), with a Shorts shelf, a Short among the videos, and the sidebar.
+ */
+export const YOUTUBE_RESULTS_HTML = `<!doctype html>
+<html><head><title>pasta - YouTube</title>
+<style>
+  body { margin: 0; font: 14px Roboto, Arial, sans-serif; background: #fff; color: #0f0f0f; display: flex; }
+  ytd-mini-guide-renderer { display: flex; flex-direction: column; width: 72px; }
+  ytd-mini-guide-entry-renderer, ytd-video-renderer, grid-shelf-view-model { display: block; padding: 8px; }
+  ytm-shorts-lockup-view-model-v2 { display: inline-block; width: 120px; height: 200px; background: #eee; }
+</style></head>
+<body>
+  <ytd-mini-guide-renderer>
+    <ytd-mini-guide-entry-renderer data-testid="guide-home"><a href="/">Home</a></ytd-mini-guide-entry-renderer>
+    <ytd-mini-guide-entry-renderer data-testid="guide-shorts"><a href="/shorts/">Shorts</a></ytd-mini-guide-entry-renderer>
+  </ytd-mini-guide-renderer>
+  <main>
+    <ytd-video-renderer data-testid="video"><a id="thumbnail" href="/watch?v=abc">Perfect pasta in 10 minutes</a></ytd-video-renderer>
+    <grid-shelf-view-model data-testid="shorts-shelf"><h2>Pasta Shorts</h2>
+      <div><ytm-shorts-lockup-view-model-v2><a href="/shorts/s1">Short one</a></ytm-shorts-lockup-view-model-v2></div>
+    </grid-shelf-view-model>
+    <ytd-video-renderer data-testid="short-video"><a id="thumbnail" href="/shorts/s2">A Short among the videos</a></ytd-video-renderer>
+  </main>
+</body></html>`;
+
+/** Google results with an AI Overview, "People also ask", and the AI Mode tab, shaped like the real page in December 2026. */
+export const GOOGLE_RESULTS_HTML = `<!doctype html>
+<html><head><title>photosynthesis - Google Search</title>
+<style>body { margin: 0; font: 14px Arial, sans-serif; background: #fff; color: #202124; }</style></head>
+<body>
+  <div role="navigation"><div role="list">
+    <div role="listitem" data-testid="ai-mode-tab"><div><div class="olrp5b"><a href="/search?q=photosynthesis&amp;udm=50">AI Mode</a></div></div></div>
+    <div role="listitem" data-testid="all-tab"><div><div class="olrp5b"><a href="/search?q=photosynthesis">All</a></div></div></div>
+  </div></div>
+  <div id="rcnt">
+    <div class="SLPe5b" jsname="Ya7sxe" data-testid="ai-overview"><div id="Odp5De"><div id="m-x-content">
+      <div role="heading" aria-level="2">AI Overview</div>
+      <div data-aioc="abc">Photosynthesis is how plants turn light into chemical energy.</div>
+    </div></div></div>
+    <div id="rso">
+      <div class="MjjYud" data-testid="result"><h3>Photosynthesis - National Geographic</h3></div>
+      <div class="MjjYud"><div class="A6K0A" data-testid="people-also-ask"><div class="cUnQKe" data-initq="photosynthesis">
+        <span role="heading" aria-level="2">People also ask</span><div>What are the steps of photosynthesis?</div>
+      </div></div></div>
+      <div class="MjjYud"><h3>Photosynthesis - Wikipedia</h3></div>
+    </div>
+  </div>
+</body></html>`;
+
 /** Exchange rates the tests serve instead of the real ones: a dollar is 150 yen. */
 export const RATES_RESPONSE = ['USD', 'JPY', 'GBP', 'CAD', 'AUD', 'CHF', 'CNY', 'SEK', 'NOK', 'DKK', 'PLN', 'KRW'].map((quote, i) => ({
   date: '2026-11-06',
@@ -213,6 +263,8 @@ const FEED_DATA: Record<string, unknown> = {
 
 interface Fixtures {
   scriptsEnabled: boolean;
+  /** Whether an Anthropic key is saved (a made-up one: the E2E build talks to a scripted model). */
+  hasKey: boolean;
   /** The version GitHub says is the latest release, or null for none published. */
   latestRelease: string | null;
   context: BrowserContext;
@@ -226,6 +278,7 @@ interface Fixtures {
 
 export const test = base.extend<Fixtures>({
   scriptsEnabled: [true, { option: true }],
+  hasKey: [true, { option: true }],
   latestRelease: [null, { option: true }],
   context: async ({ latestRelease }, use) => {
     const context = await chromium.launchPersistentContext('', {
@@ -241,6 +294,18 @@ export const test = base.extend<Fixtures>({
       latestRelease
         ? route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ tag_name: `v${latestRelease}` }) })
         : route.fulfill({ status: 404, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"message":"Not Found"}' }),
+    );
+    // Pages shaped like real sites, for the presets made for them; tests never reach the real sites.
+    await context.route('https://www.youtube.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: YOUTUBE_RESULTS_HTML }));
+    await context.route('https://www.google.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: GOOGLE_RESULTS_HTML }));
+    // Checking a pasted key asks Anthropic for the model; answer as it does for a good key.
+    await context.route('https://api.anthropic.com/v1/models/**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({ type: 'model', id: 'claude-haiku-5-5', display_name: 'Claude Haiku 5.5', created_at: '2026-01-01T00:00:00Z' }),
+      }),
     );
     await context.route('https://alter.test/**', (route) => {
       const { pathname } = new URL(route.request().url());
@@ -260,7 +325,9 @@ export const test = base.extend<Fixtures>({
   extensionId: async ({ serviceWorker }, use) => {
     await use(new URL(serviceWorker.url()).host);
   },
-  site: async ({ context, serviceWorker }, use) => {
+  site: async ({ context, serviceWorker, hasKey }, use) => {
+    // Saved before any panel opens, docked or floating.
+    if (hasKey) await saveApiKey(serviceWorker, 'sk-ant-e2e-test-key');
     // Pages load once Alter has finished installing, as they would for someone who just added it:
     // before that, nothing keeps copies of the data sites load.
     await test.expect
@@ -295,6 +362,28 @@ export const test = base.extend<Fixtures>({
 });
 
 export const expect = test.expect;
+
+/** Save an API key where Alter keeps it (see src/lib/secrets.ts), as pasting one in would. */
+export async function saveApiKey(serviceWorker: Worker, key: string): Promise<void> {
+  await serviceWorker.evaluate(
+    (value) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('alter-secrets');
+        open.onupgradeneeded = () => open.result.createObjectStore('secrets');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('secrets', 'readwrite');
+          tx.objectStore('secrets').put(value, 'anthropic-api-key');
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    key,
+  );
+}
 
 /** Send a request from the composer. Does not wait for the run to finish (cards may need approval). */
 export async function ask(panel: Page, text: string): Promise<void> {

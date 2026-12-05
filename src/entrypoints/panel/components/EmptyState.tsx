@@ -1,12 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { askPageIfPresent } from '../../../lib/page-client';
 import type { PageSummary } from '../../../lib/messages';
+import type { Patch } from '../../../lib/patches';
+import { builtInPresetsFor, notYetAdded, sitePresetsFor, type Preset } from '../../../lib/presets';
+import type { ModelId } from '../../../lib/settings';
 import { useToggleShortcut } from '../hooks';
-import { suggestionsFor } from '../suggestions';
-import { ArrowRightIcon, CropIcon } from './icons';
+import { ApiKeyForm } from './ApiKeyForm';
+import { ArrowRightIcon, CropIcon, ExternalIcon } from './icons';
+import { PresetList } from './PresetList';
 
 /** How long to wait for the page before giving up on suggestions that fit it. */
 const SUMMARY_TIMEOUT_MS = 800;
+
+const CONSOLE_KEYS_URL = 'https://console.anthropic.com/settings/keys';
 
 /** What the page in the tab looks like, or undefined while it's being looked at (null if it couldn't be). */
 function usePageSummary(tabId: number): PageSummary | null | undefined {
@@ -31,24 +37,50 @@ function usePageSummary(tabId: number): PageSummary | null | undefined {
 export function EmptyState({
   tabId,
   hostname,
+  saved,
   defaults,
+  model,
+  hasKey,
   onPick,
+  onAddPreset,
   onEditDefaults,
+  onKeySaved,
 }: {
   tabId: number;
   hostname: string;
+  /** The changes saved on this site, so presets already added aren't offered again. */
+  saved: Patch[];
   /** The user's own requests for every site, from Settings. */
   defaults: string[];
+  model: ModelId;
+  /** Without a key, only what needs no model is offered: presets and the built-in views. */
+  hasKey: boolean;
   onPick: (text: string) => void;
+  onAddPreset: (preset: Preset) => Promise<void>;
   onEditDefaults: () => void;
+  onKeySaved: () => void;
 }) {
-  const summary = usePageSummary(tabId);
-  const forPage = summary === undefined ? [] : suggestionsFor(summary, defaults);
+  const site = sitePresetsFor(hostname);
+  const sitePresets = site ? notYetAdded(site.presets, saved) : [];
   const shortcut = useToggleShortcut();
+
+  const presets = sitePresets.length > 0 && (
+    <section className="suggestions" aria-labelledby="presets-label" data-testid="presets">
+      <p className="section-label" id="presets-label">
+        Ready-made for {site!.site}
+      </p>
+      <PresetList presets={sitePresets} onAdd={onAddPreset} />
+    </section>
+  );
+
+  if (!hasKey) return <WithoutKey {...{ tabId, hostname, saved, model, presets, onAddPreset, onKeySaved }} />;
+
   return (
     <div className="empty">
       <h2>What should {hostname} look like?</h2>
       <p className="empty-lead">Describe a change to preview it on the page. Save it to keep it every time you visit.</p>
+
+      {presets}
 
       <section className="suggestions" aria-labelledby="defaults-label" data-testid="defaults">
         <div className="suggestions-header">
@@ -66,15 +98,6 @@ export function EmptyState({
         )}
       </section>
 
-      {forPage.length > 0 && (
-        <section className="suggestions suggestions--page" aria-labelledby="page-suggestions-label" data-testid="page-suggestions">
-          <p className="section-label" id="page-suggestions-label">
-            For this page
-          </p>
-          <SuggestionList items={forPage} onPick={onPick} />
-        </section>
-      )}
-
       <ul className="tips">
         <li>
           <CropIcon size={13} /> Point at part of the page to show what you mean
@@ -85,6 +108,56 @@ export function EmptyState({
           </li>
         )}
       </ul>
+    </div>
+  );
+}
+
+/** Without a key, only what needs no model: the site's presets and the built-in views that fit the page. */
+function WithoutKey({
+  tabId,
+  hostname,
+  saved,
+  model,
+  presets,
+  onAddPreset,
+  onKeySaved,
+}: {
+  tabId: number;
+  hostname: string;
+  saved: Patch[];
+  model: ModelId;
+  presets: ReactNode;
+  onAddPreset: (preset: Preset) => Promise<void>;
+  onKeySaved: () => void;
+}) {
+  const summary = usePageSummary(tabId);
+  const builtIns = summary ? notYetAdded(builtInPresetsFor(summary), saved) : [];
+  return (
+    <div className="empty">
+      <h2>What should {hostname} look like?</h2>
+      <p className="empty-lead">Pick a ready-made change. It applies right away and stays every time you visit.</p>
+      {presets}
+      {builtIns.length > 0 && (
+        <section className="suggestions suggestions--page" aria-labelledby="built-in-label" data-testid="built-in-presets">
+          <p className="section-label" id="built-in-label">
+            For this page
+          </p>
+          <PresetList presets={builtIns} onAdd={onAddPreset} />
+        </section>
+      )}
+      <section className="key-card" aria-labelledby="key-card-label" data-testid="key-card">
+        <p className="section-label" id="key-card-label">
+          Describe your own changes
+        </p>
+        <p>
+          Add an Anthropic key to ask for anything. No account and no servers: Alter talks to Claude straight from this
+          browser.{' '}
+          <a href={CONSOLE_KEYS_URL} target="_blank" rel="noreferrer">
+            Create a key <ExternalIcon size={11} />
+          </a>
+        </p>
+        <ApiKeyForm model={model} onSaved={onKeySaved} />
+      </section>
     </div>
   );
 }

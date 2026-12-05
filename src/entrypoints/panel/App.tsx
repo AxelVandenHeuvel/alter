@@ -3,7 +3,10 @@ import { AnthropicProvider } from '../../agent/anthropic';
 import type { ModelProvider } from '../../agent/provider';
 import { describeHealth } from '../../lib/health-status';
 import { originPattern } from '../../lib/host';
-import { askPageIfPresent } from '../../lib/page-client';
+import { askPageIfPresent, ensurePageAgent } from '../../lib/page-client';
+import { addPatch } from '../../lib/patches';
+import { presetPatch, type Preset } from '../../lib/presets';
+import { registrationsSettled } from '../../lib/registration';
 import { getApiKey } from '../../lib/secrets';
 import { getSettings, updateSettings } from '../../lib/settings';
 import { captureArea, type Attachment } from './attachments';
@@ -129,8 +132,16 @@ export function App() {
     return captureArea(tab.id);
   };
 
-  const ready = hasKey;
-  const inChat = view === 'chat' && ready && hostname !== null;
+  /** Save a ready-made change for the site; it shows on the page at once. */
+  const addPreset = async (preset: Preset): Promise<void> => {
+    if (!tab || !hostname || !(await ensureAccess())) return;
+    await addPatch(presetPatch(preset, hostname, crypto.randomUUID(), Date.now()));
+    await registrationsSettled();
+    // The page picks up saved changes as they're stored, once Alter is running there.
+    await ensurePageAgent(tab.id).catch(() => undefined);
+  };
+
+  const inChat = view === 'chat' && hasKey && hostname !== null;
   const hasThread = (conversation?.items.length ?? 0) > 0;
   const lastMessage = conversation?.items.findLast((item) => item.kind === 'user')?.text ?? null;
 
@@ -192,7 +203,7 @@ export function App() {
 
       {settings.paused && view === 'chat' && <PausedBanner />}
 
-      {view === 'chat' && ready && hostname && (
+      {view === 'chat' && hostname && (
         <SavedList
           patches={patches}
           paused={settings.paused}
@@ -212,10 +223,8 @@ export function App() {
             focusDefaults={editingDefaults}
             onKeyChanged={refreshKey}
           />
-        ) : !ready ? (
-          <Onboarding settings={settings} onKeySaved={refreshKey} />
         ) : !hostname ? (
-          <Unsupported />
+          hasKey ? <Unsupported /> : <Onboarding settings={settings} onKeySaved={refreshKey} />
         ) : conversation && hasThread ? (
           <Thread
             conversation={conversation}
@@ -230,9 +239,14 @@ export function App() {
           <EmptyState
             tabId={tab!.id}
             hostname={hostname}
+            saved={patches}
             defaults={settings.defaults}
+            model={settings.model}
+            hasKey={hasKey}
             onPick={(text) => void send(text)}
+            onAddPreset={addPreset}
             onEditDefaults={() => openSettings(true)}
+            onKeySaved={refreshKey}
           />
         )}
       </main>

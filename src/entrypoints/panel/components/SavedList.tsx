@@ -63,7 +63,7 @@ function SavedRow({
             </div>
           )}
           <p className="muted">
-            Asked for: “{patch.intent}” · {new Date(patch.createdAt).toLocaleDateString()}
+            {patch.preset ? 'Ready-made by Alter' : `Asked for: “${patch.intent}”`} · {new Date(patch.createdAt).toLocaleDateString()}
           </p>
           {patch.css.trim() && <CodeBlock code={patch.css} label="CSS" />}
           {patch.js.trim() && <CodeBlock code={patch.js} label="script" />}

@@ -673,6 +673,77 @@ kbd {
   transform: none;
 }
 
+/* A ready-made change: what it does on two lines, and the offer to add it. */
+.preset {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  transition: background-color 100ms ease;
+}
+
+.preset:hover:not(:disabled) {
+  background: var(--bg-muted);
+}
+
+.preset:disabled {
+  cursor: default;
+}
+
+.preset-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.preset-description {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.preset-add {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-faint);
+  transition: color 100ms ease;
+}
+
+.preset:hover:not(:disabled) .preset-add,
+.preset:focus-visible .preset-add,
+.preset[aria-busy='true'] .preset-add {
+  color: var(--text);
+}
+
+/* Without a key: how to describe changes of your own. */
+.key-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.empty .key-card p:not(.section-label) {
+  max-width: none;
+  font-size: 12.5px;
+}
+
+.key-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
 .tips {
   display: flex;
   flex-direction: column;

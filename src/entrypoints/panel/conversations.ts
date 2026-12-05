@@ -407,7 +407,8 @@ class ConversationStore {
     // The revised change may have been deleted from the list since; then save as new.
     const existing = await getPatches(conversation.hostname);
     if (proposal.revises && existing.some((p) => p.id === proposal.revises)) {
-      await updatePatch(conversation.hostname, proposal.revises, { ...content, enabled: true, model });
+      // A revised preset is now the user's own change: a new release mustn't overwrite it.
+      await updatePatch(conversation.hostname, proposal.revises, { ...content, enabled: true, model, preset: undefined });
     } else {
       await addPatch({
         ...content,

@@ -8,6 +8,7 @@ import {
   TOGGLE_COMMAND,
 } from '../lib/launcher';
 import { getPatchedHostnames, hostnameFromKey, storageKey, type Patch } from '../lib/patches';
+import { refreshSavedPresets } from '../lib/presets';
 import { RATES_KEY } from '../lib/rates';
 import { refreshOpenTabs, SYNC_REQUEST, syncRegistration } from '../lib/registration';
 import { SETTINGS_KEY } from '../lib/settings';
@@ -50,6 +51,8 @@ export default defineBackground(() => {
   chrome.runtime.onInstalled.addListener(() => {
     // Menu items persist across restarts, so they're (re)created only on install and update.
     registerContextMenu().catch((error: unknown) => console.error('Alter: could not add the menu item', error));
+    // A new release may bring better versions of the ready-made changes people saved.
+    enqueue('preset refresh', refreshSavedPresets);
     // User scripts are cleared when the extension updates, so re-register on every install event.
     syncAll();
     // Open pages still run the previous copy of Alter; give them a fresh one, then restart their scripts.

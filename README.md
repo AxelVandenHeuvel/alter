@@ -22,14 +22,15 @@ The recordings are real runs with Claude Sonnet, with the wait while it works sp
 ## Install
 
 Alter isn't in the Chrome Web Store, so you install it from a release.
-You need Chrome 138 or newer and your own Anthropic API key.
+You need Chrome 138 or newer.
+The ready-made changes work as they are; to describe your own, you also need an Anthropic API key.
 
 1. Download `alter-<version>.zip` from the [latest release](https://github.com/AxelVandenHeuvel/alter/releases/latest) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and pick the unzipped folder.
    Keep the folder: Chrome runs Alter from it.
 4. On any website, click the Alter icon (pin it from the puzzle-piece menu), choose **Alter** from the right-click menu, or press ⌘⇧Y (Ctrl+Shift+Y).
-5. Create a key at https://console.anthropic.com/settings/keys and paste it into Alter.
+5. To describe changes of your own, create a key at https://console.anthropic.com/settings/keys and paste it into Alter.
    It stays in your browser and goes only to Anthropic.
 6. Optional, for changes that need a script: on Alter's details page in `chrome://extensions`, turn on **Allow User Scripts**.
    Alter walks you through this the first time a change needs one.
@@ -46,10 +47,14 @@ Your saved changes and key are kept, since Chrome ties them to that folder.
 
 - Alter floats over the page without moving it.
   Drag it by its title, and shrink it with –.
+- **Ready-made changes** are written and tested in advance for the sites people change most, and added in one click with no request to Claude.
+  On YouTube: hide Shorts, the home feed, recommended videos, end screens, or comments.
+  On Google: hide AI Overviews or "People also ask".
+  They need no key, and without one Alter also offers its built-in dark mode and reader view on any site.
+  Each is saved like any other change, so it can be turned off or deleted, and a new release of Alter updates the ones you've added.
 - **Your defaults** are requests you make on many sites, like "Create a dark mode" or "Show just the article", ready in one click when you open Alter on any site.
   During a conversation they stay above the message box.
   Alter starts you with a few; add, edit, or remove them in Settings (or with **Edit** next to them).
-- Under them, an empty panel suggests what fits the page: "Show just the recipe" on recipe pages, a light theme for pages that are already dark, hiding a sidebar where there is one.
 - A preview shows its title and status, with **Discard** and **Save** below.
   Click the title for the details: what the change does and its code.
   A preview that isn't working, or has nothing to change on the page, says so without opening it.
@@ -177,12 +182,20 @@ While it runs, every saved file rebuilds and reloads the extension.
 | `npm run test:e2e` | Builds an E2E variant and drives the real extension in Chromium with a scripted model |
 | `npm run build` / `npm run zip` | Production build / the zip attached to each release |
 | `npm run verify:chrome` | Checks in your installed Google Chrome what the test browser can't: the floating panel opens over the page without moving it, works on strict-CSP sites, is ready to type into, can ask for site access, minimizes and closes (`verify:widget`); saved changes survive an extension reload and can still be turned off (`verify:reload`) |
+| `npm run check:presets` | Checks the ready-made changes on the real YouTube and Google pages (below) |
 | `npm run eval` | Runs Alter on real sites with the real model and grades the results (below) |
 | `npm run eval:login` | Opens the eval's Chrome profile to sign in to sites and answer cookie banners |
 | `npm run icons` | Re-render `public/icon/*.png` from `assets/logo-source.jpg` |
 
-E2E builds (`ALTER_E2E=1`) pre-grant host access and swap in `src/agent/fake.ts`, so tests are deterministic and need no API key.
+E2E builds (`ALTER_E2E=1`) pre-grant host access and swap in `src/agent/fake.ts`, so tests are deterministic and need no real API key (the tests save a made-up one, or none to test Alter without a key).
 That code is compiled out of production builds.
+
+### Ready-made changes
+
+The catalog is `src/lib/presets.ts`.
+Sites change their pages often, so run `npm run check:presets` before each release: it opens real pages (`tests/live/presets.live.ts`), applies each preset, and checks that what it hides is gone and the main content stays.
+Google shows automated browsers a "confirm you're not a robot" page, so its checks are skipped there and done by hand in a normal browser.
+When a preset's CSS changes, bump its `version`, so copies people have saved are updated with the next release.
 
 ### Eval on real sites
 

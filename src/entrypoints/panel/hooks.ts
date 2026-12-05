@@ -138,9 +138,8 @@ export function useHasApiKey(): { hasKey: boolean | null; refresh: () => void } 
 
   useEffect(() => {
     let cancelled = false;
-    // E2E builds use a scripted model and need no key.
-    const load = import.meta.env.ALTER_E2E ? Promise.resolve(true) : getApiKey().then(Boolean);
-    void load.then((value) => {
+    void getApiKey().then((key) => {
+      const value = Boolean(key);
       if (!cancelled) setHasKey(value);
     });
     return () => {

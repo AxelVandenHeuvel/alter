@@ -26,7 +26,8 @@
     "verify:widget": "node scripts/verify-widget.mjs",
     "demo": "node scripts/demo-server.mjs",
     "eval": "ALTER_EVAL=1 wxt build && node --env-file-if-exists=.env.local scripts/eval/run.mjs",
-    "eval:login": "node scripts/eval/run.mjs --login"
+    "eval:login": "node scripts/eval/run.mjs --login",
+    "check:presets": "playwright test -c playwright.live.config.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.132.0",
