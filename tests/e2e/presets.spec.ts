@@ -55,6 +55,29 @@ test.describe('with a key', () => {
     await expect(panel.getByTestId('saved-row')).toContainText('All 3 style rules apply');
   });
 
+  test('every X preset hides its part of the page, and posts stay', async ({ site, openPanel }) => {
+    await site.goto('https://x.com/home');
+    const panel = await openPanel();
+    const presets = panel.getByTestId('presets');
+    await expect(presets.getByText('Ready-made for X')).toBeVisible();
+    const titles = ['Hide ads', 'Hide trends and news', 'Hide “Who to follow”', 'Hide Grok', 'Hide Premium upsells'];
+    await expect(presets.locator('.preset-title')).toHaveText(titles);
+    for (const title of titles) {
+      await presets.getByRole('button', { name: `Add “${title}”` }).click();
+      await expect(presets.getByRole('button', { name: `Add “${title}”` })).toHaveCount(0);
+    }
+    await expect(panel.getByTestId('saved-row')).toHaveCount(5);
+    // The whole presets section goes once everything is added.
+    await expect(presets).toHaveCount(0);
+
+    for (const gone of ['ad-label', 'news-box', 'trends-box', 'who-box', 'premium-box', 'nav-grok', 'nav-premium', 'post-grok']) {
+      await expect.poll(() => site.getByTestId(gone).isVisible(), { message: `${gone} still shows` }).toBe(false);
+    }
+    for (const stays of ['tweetText', 'caret', 'nav-home', 'SearchBox_Search_Input', 'relevant-box', 'footer']) {
+      await expect(site.getByTestId(stays).first(), `${stays} was hidden too`).toBeVisible();
+    }
+  });
+
   test('sites without presets show no such section', async ({ panel }) => {
     await expect(panel.getByTestId('defaults')).toBeVisible();
     await expect(panel.getByTestId('presets')).toHaveCount(0);

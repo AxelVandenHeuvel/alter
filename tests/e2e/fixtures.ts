@@ -194,6 +194,43 @@ export const GOOGLE_RESULTS_HTML = `<!doctype html>
   </div>
 </body></html>`;
 
+/**
+ * X's home timeline, shaped like the real page in December 2026: an ordinary post, an ad (whose post
+ * sits right inside the placement tracker), the menu, and the sidebar's boxes.
+ */
+export const X_HOME_HTML = `<!doctype html>
+<html><head><title>Home / X</title>
+<style>body { margin: 0; font: 15px system-ui, sans-serif; background: #fff; color: #0f1419; display: flex; gap: 24px; }</style></head>
+<body>
+  <header><nav aria-label="Primary">
+    <a href="/home" data-testid="nav-home">Home</a>
+    <a href="/i/grok" aria-label="Grok" data-testid="nav-grok">Grok</a>
+    <a href="/i/premium_sign_up" data-testid="nav-premium">Premium</a>
+  </nav></header>
+  <main><div data-testid="primaryColumn">
+    <div data-testid="cellInnerDiv"><div><div><article data-testid="tweet">
+      <div data-testid="User-Name">Ada <time datetime="2026-12-03">Dec 3</time></div>
+      <div data-testid="tweetText">An ordinary post</div>
+      <div><div><button aria-label="Grok actions" data-testid="post-grok"><svg viewBox="0 0 33 32"><g><path d="M12.745 20.54l10.97-8.19z"></path></g></svg></button></div>
+      <div><button data-testid="caret" aria-label="More">…</button></div></div>
+      <div data-testid="tweetPhoto"><div data-testid="placementTracking"><video></video></div></div>
+    </article></div></div></div>
+    <div data-testid="cellInnerDiv"><div><div><div data-testid="placementTracking"><article data-testid="tweet">
+      <div data-testid="User-Name">Trucks <span data-testid="ad-label">Ad</span></div>
+      <div data-testid="tweetText">Buy a truck</div>
+    </article></div></div></div></div>
+  </div></main>
+  <div data-testid="sidebarColumn"><div aria-label="Trending"><div>
+    <div><input data-testid="SearchBox_Search_Input" placeholder="Search"></div>
+    <div data-testid="premium-box"><div><aside aria-label="Subscribe to Premium"><h2>Subscribe to Premium</h2><a href="/i/premium_sign_up">Subscribe</a></aside></div></div>
+    <div data-testid="news-box"><div data-testid="placementTracking"></div><div data-testid="news_sidebar"><h2>Today’s News</h2></div></div>
+    <div data-testid="trends-box"><section role="region"><h2>What’s happening</h2><div data-testid="trend">#Pasta</div></section></div>
+    <div data-testid="who-box"><div><aside aria-label="Who to follow"><div data-testid="UserCell">Grace</div><a href="/i/connect_people">Show more</a></aside></div></div>
+    <div data-testid="relevant-box"><div><aside aria-label="Relevant people"><div data-testid="UserCell">Ada</div></aside></div></div>
+    <nav aria-label="Footer" data-testid="footer"><a href="/tos">Terms</a></nav>
+  </div></div></div>
+</body></html>`;
+
 /** Exchange rates the tests serve instead of the real ones: a dollar is 150 yen. */
 export const RATES_RESPONSE = ['USD', 'JPY', 'GBP', 'CAD', 'AUD', 'CHF', 'CNY', 'SEK', 'NOK', 'DKK', 'PLN', 'KRW'].map((quote, i) => ({
   date: '2026-11-06',
@@ -298,6 +335,7 @@ export const test = base.extend<Fixtures>({
     // Pages shaped like real sites, for the presets made for them; tests never reach the real sites.
     await context.route('https://www.youtube.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: YOUTUBE_RESULTS_HTML }));
     await context.route('https://www.google.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: GOOGLE_RESULTS_HTML }));
+    await context.route('https://x.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: X_HOME_HTML }));
     // Checking a pasted key asks Anthropic for the model; answer as it does for a good key.
     await context.route('https://api.anthropic.com/v1/models/**', (route) =>
       route.fulfill({

@@ -73,11 +73,13 @@ describe('sitePresetsFor', () => {
     ['www.google.co.uk', 'Google'],
     ['www.google.com.au', 'Google'],
     ['www.google.nl', 'Google'],
+    ['x.com', 'X'],
+    ['twitter.com', 'X'],
   ])('offers presets on %s', (hostname, site) => {
     expect(sitePresetsFor(hostname)?.site).toBe(site);
   });
 
-  it.each(['m.youtube.com', 'youtube.com.evil.test', 'mail.google.com', 'www.google.evil.com', 'docs.google.com', 'alter.test'])(
+  it.each(['m.youtube.com', 'youtube.com.evil.test', 'mail.google.com', 'www.google.evil.com', 'docs.google.com', 'pro.x.com', 'xx.com', 'x.com.evil.test', 'alter.test'])(
     'offers none on %s',
     (hostname) => {
       expect(sitePresetsFor(hostname)).toBeNull();

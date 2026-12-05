@@ -132,7 +132,8 @@ Arc [stops working on December 22, 2026](https://9to5mac.com/2026/10/22/arc-brow
    This is where demand is strongest: Unhook alone has about 1M users, and a dozen or more extensions hide Google's AI Overviews.
    They also work without an API key, so they're the core of a free version.
    **Started December 2026:** YouTube (Shorts, home feed, recommended videos, end screens, comments) and Google (AI Overviews, "People also ask") are in, and the panel now works without a key, offering presets plus the built-in dark mode and reader view.
-   Still to do: LinkedIn and X, then presets that need a script (YouTube autoplay, X's Following tab, Reddit keyword filters).
+   X (ads, trends and news, "Who to follow", Grok, Premium prompts) followed.
+   Still to do: Reddit, which blocks automated browsers, so its markup has to be read in a normal browser first; LinkedIn, whose scrambled class names would break often; then presets that need a script (YouTube autoplay, X's Following tab, Reddit keyword filters).
 2. **Self-repairing saved changes.**
    When a site changes and a saved change stops matching (the health report already sees selectors matching nothing), re-run the original request and offer the new version.
    The eval can replay this.

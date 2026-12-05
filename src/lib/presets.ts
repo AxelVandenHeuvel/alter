@@ -120,6 +120,71 @@ export const SITE_PRESETS: SitePresets[] = [
       },
     ],
   },
+  {
+    site: 'X',
+    // X translates its labels, so these lean on data-testid, links, and the shape of the page instead.
+    hosts: /^(www\.)?(x|twitter)\.com$/,
+    presets: [
+      {
+        id: 'x-ads',
+        version: 1,
+        title: 'Hide ads',
+        description: 'Promoted posts in your timeline',
+        request: 'Hide the ads in my X timeline',
+        // An ad's post sits right inside X's placement tracker; an ordinary post's doesn't.
+        content: { css: hide('[data-testid="cellInnerDiv"]:has(> div > div > [data-testid="placementTracking"] > article)') },
+      },
+      {
+        id: 'x-trends',
+        version: 1,
+        title: 'Hide trends and news',
+        description: 'What’s happening, Today’s News, and scores',
+        request: 'Hide the trends, news, and scores in the X sidebar',
+        content: {
+          css: hide(
+            '[data-testid="sidebarColumn"] div:has(> section [data-testid="trend"])',
+            '[data-testid="sidebarColumn"] div:has(> [data-testid$="_sidebar"])',
+          ),
+        },
+      },
+      {
+        id: 'x-who-to-follow',
+        version: 1,
+        title: 'Hide “Who to follow”',
+        description: 'Suggested accounts in the sidebar',
+        request: 'Hide the "Who to follow" suggestions in the X sidebar',
+        content: { css: hide('[data-testid="sidebarColumn"] div:has(> div > aside a[href^="/i/connect_people"])') },
+      },
+      {
+        id: 'x-grok',
+        version: 1,
+        title: 'Hide Grok',
+        description: 'In the menu and on every post',
+        request: 'Hide Grok on X',
+        content: {
+          css: hide(
+            'nav a[href="/i/grok"]',
+            // The button on each post, found by its icon since its label is translated.
+            'article div:has(> button path[d^="M12.745 20.54"])',
+          ),
+        },
+      },
+      {
+        id: 'x-premium',
+        version: 1,
+        title: 'Hide Premium upsells',
+        description: 'In the menu and the sidebar',
+        request: 'Hide the prompts to subscribe to X Premium',
+        content: {
+          css: hide(
+            'nav a[href^="/i/premium"]',
+            'nav a[href^="/i/verified-orgs"]',
+            '[data-testid="sidebarColumn"] div:has(> div > aside a[href^="/i/premium"])',
+          ),
+        },
+      },
+    ],
+  },
 ];
 
 /** Built into Alter and fine on any site; offered without a key, since Claude reaches them with one. */

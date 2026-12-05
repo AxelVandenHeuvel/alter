@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { presetById } from '../../src/lib/presets';
 
 /**
- * Do the presets still work on the real sites? YouTube and Google change their pages often, and a
+ * Do the presets still work on the real sites? YouTube, Google, and X change their pages often, and a
  * preset that stops matching quietly does nothing. Run before each release: `npm run check:presets`.
  *
  * Each case opens a real page, checks the thing the preset hides is there (written independently of
@@ -75,3 +75,5 @@ for (const c of cases) {
 // - End screens appear only in a video's last seconds, after any ad: open a video, jump to the end,
 //   and confirm no cards or video wall appear.
 // - The home feed is empty when signed out: sign in, open youtube.com, and confirm no videos show.
+// - X shows its timeline and sidebar only when signed in: sign in, open x.com/home, add each X preset,
+//   and confirm the ads, trends and news, Who to follow, Grok, and Premium prompts go while posts stay.

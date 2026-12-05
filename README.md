@@ -50,6 +50,7 @@ Your saved changes and key are kept, since Chrome ties them to that folder.
 - **Ready-made changes** are written and tested in advance for the sites people change most, and added in one click with no request to Claude.
   On YouTube: hide Shorts, the home feed, recommended videos, end screens, or comments.
   On Google: hide AI Overviews or "People also ask".
+  On X: hide ads, trends and news, "Who to follow", Grok, or the Premium prompts.
   They need no key, and without one Alter also offers its built-in dark mode and reader view on any site.
   Each is saved like any other change, so it can be turned off or deleted, and a new release of Alter updates the ones you've added.
 - **Your defaults** are requests you make on many sites, like "Create a dark mode" or "Show just the article", ready in one click when you open Alter on any site.
@@ -195,6 +196,8 @@ That code is compiled out of production builds.
 The catalog is `src/lib/presets.ts`.
 Sites change their pages often, so run `npm run check:presets` before each release: it opens real pages (`tests/live/presets.live.ts`), applies each preset, and checks that what it hides is gone and the main content stays.
 Google shows automated browsers a "confirm you're not a robot" page, so its checks are skipped there and done by hand in a normal browser.
+X shows its timeline and sidebar only when signed in, so its presets are checked by hand too, as the notes at the end of that file say.
+Reddit blocks automated browsers outright, which is why it has no presets yet.
 When a preset's CSS changes, bump its `version`, so copies people have saved are updated with the next release.
 
 ### Eval on real sites
