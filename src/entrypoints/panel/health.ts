@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ChangeHealth, HealthContext } from '../../lib/health-status';
+import type { RuleStates } from '../../content/rules';
 import type { FocusStatus } from '../../lib/messages';
 import { askPageIfPresent } from '../../lib/page-client';
 import type { Patch } from '../../lib/patches';
@@ -10,6 +11,8 @@ export interface PageHealthState {
   changes: Record<string, ChangeHealth>;
   darkModeActive: boolean;
   focus: FocusStatus;
+  /** What each of the user's rules is doing on the page. */
+  rules: RuleStates;
 }
 
 const POLL_MS = 2000;
@@ -36,7 +39,7 @@ async function readHealth(tabId: number, patches: Patch[], previewHasScript: boo
   }
   const previewScript = scripts && previewHasScript ? await readReport(tabId, PREVIEW_WORLD).catch(() => null) : null;
   changes.preview = { css: page.css.preview ?? null, script: previewScript };
-  return { changes, darkModeActive: page.darkModeActive, focus: page.focus };
+  return { changes, darkModeActive: page.darkModeActive, focus: page.focus, rules: page.rules };
 }
 
 /**

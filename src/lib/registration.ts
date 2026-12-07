@@ -1,16 +1,24 @@
 import { hostnameOf, originPattern } from './host';
 import { PAGE_AGENT_FILE, PAGE_DATA_FILE } from './page-client';
 import { getPatchedHostnames } from './patches';
+import { ALL_SITES, anyRuleOn } from './rules';
+import { getSettings } from './settings';
 
 const SCRIPT_ID = 'alter-saved-patches';
 /** Asks the background to bring every registration up to date now, and answers once it has. */
 export const SYNC_REQUEST = 'alter:sync-registrations';
 const PAGE_DATA_ID = 'alter-page-data';
 
+/** Rules are on and Alter may use them: they apply on every site, so they need access to every site. */
+export async function rulesActive(): Promise<boolean> {
+  return anyRuleOn((await getSettings()).rules) && chrome.permissions.contains({ origins: [ALL_SITES] });
+}
+
 /**
  * Register the page agent at document_start on every host that has saved
- * patches and still grants host access, so patches apply before first paint.
- * Idempotent; safe to call on any change.
+ * patches and still grants host access, so patches apply before first paint;
+ * on every site while a rule is on. Idempotent; safe to call on any change.
+ * Returns the hosts with saved patches that Alter can access.
  */
 export async function syncRegistration(): Promise<string[]> {
   const hostnames = await getPatchedHostnames();
@@ -18,24 +26,29 @@ export async function syncRegistration(): Promise<string[]> {
   for (const hostname of hostnames) {
     if (await chrome.permissions.contains({ origins: [originPattern(hostname)] })) granted.push(hostname);
   }
+  const matches = (await rulesActive()) ? [ALL_SITES] : granted.map(originPattern);
 
   await putContentScript(
     SCRIPT_ID,
-    granted.length > 0
-      ? { id: SCRIPT_ID, matches: granted.map(originPattern), js: [PAGE_AGENT_FILE], runAt: 'document_start', allFrames: false, persistAcrossSessions: true }
+    matches.length > 0
+      ? { id: SCRIPT_ID, matches, js: [PAGE_AGENT_FILE], runAt: 'document_start', allFrames: false, persistAcrossSessions: true }
       : null,
   );
-  await syncPageDataRegistration();
+  await syncPageDataRegistration(granted);
   return granted;
 }
 
 /**
  * Keep copies of the data sites load from the very start of each page load, on every
- * site Alter has access to, so change scripts (and Alter, while making them) can use it.
+ * site the user gave Alter access to, so change scripts (and Alter, while making them) can use it.
+ * Access to every site, which rules need, doesn't count: rules don't use the data, so it isn't kept
+ * everywhere because of them; only on sites granted one by one, and sites with saved changes.
  */
-async function syncPageDataRegistration(): Promise<void> {
+async function syncPageDataRegistration(patched: string[]): Promise<void> {
   const { origins = [] } = await chrome.permissions.getAll();
-  const matches = origins.filter((origin) => /^(\*|https?):\/\//.test(origin) || origin === '<all_urls>');
+  const granted = origins.filter((origin) => origin !== ALL_SITES && (/^(\*|https?):\/\//.test(origin) || origin === '<all_urls>'));
+  // <all_urls> (test and eval builds grant it up front) already covers every site.
+  const matches = granted.includes('<all_urls>') ? ['<all_urls>'] : [...new Set([...granted, ...patched.map(originPattern)])];
   await putContentScript(
     PAGE_DATA_ID,
     matches.length > 0 ? { id: PAGE_DATA_ID, matches, js: [PAGE_DATA_FILE], runAt: 'document_start', world: 'MAIN', allFrames: false, persistAcrossSessions: true } : null,

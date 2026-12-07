@@ -43,7 +43,7 @@ const paragraphs = (topic: string, n: number) =>
 
 /** A news article buried in site chrome, like most news pages. */
 export const ARTICLE_HTML = `<!doctype html>
-<html><head><title>River Path Opens | Daily Paper</title><meta property="og:site_name" content="Daily Paper"></head>
+<html><head><title>River Path Opens | Daily Paper</title><meta property="og:site_name" content="Daily Paper"><meta property="og:type" content="article"></head>
 <body style="margin:0;font:16px Georgia,serif;background:#fff;color:#222">
   <header><nav><a href="/">Home</a> <a href="/world">World</a> <a href="/sport">Sport</a></nav></header>
   <aside class="newsletter">Sign up for our newsletter! Get the best stories every morning.</aside>
@@ -400,6 +400,15 @@ export const test = base.extend<Fixtures>({
 });
 
 export const expect = test.expect;
+
+/** Store the user's rules (see src/lib/rules.ts), on, as adding them in Settings would. */
+export async function setRules(serviceWorker: Worker, rules: { kind: string; action: string; except?: string[] }[]): Promise<void> {
+  const value = rules.map(({ kind, action, except = [] }) => ({ kind, action, enabled: true, except }));
+  await serviceWorker.evaluate(async (value) => {
+    const { settings } = await chrome.storage.local.get('settings');
+    await chrome.storage.local.set({ settings: { ...(settings as object | undefined), rules: value } });
+  }, value);
+}
 
 /** Save an API key where Alter keeps it (see src/lib/secrets.ts), as pasting one in would. */
 export async function saveApiKey(serviceWorker: Worker, key: string): Promise<void> {

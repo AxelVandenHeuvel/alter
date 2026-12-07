@@ -1,5 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanDefaults, modelName, DEFAULT_SETTINGS, getSettings, MAX_DEFAULTS, SETTINGS_KEY, STARTER_DEFAULTS, updateSettings } from '../../src/lib/settings';
+import { STARTER_RULES, withRuleAdded, withRuleEnabled, withRuleOnSite, withRuleRemoved } from '../../src/lib/rules';
+import {
+  cleanDefaults,
+  modelName,
+  DEFAULT_SETTINGS,
+  getSettings,
+  MAX_DEFAULTS,
+  SETTINGS_KEY,
+  STARTER_DEFAULTS,
+  updateRules,
+  updateSettings,
+} from '../../src/lib/settings';
 
 let store: Record<string, unknown>;
 
@@ -66,6 +77,47 @@ describe('settings', () => {
   it('fall back to the suggested defaults when the stored ones are not a list of text', async () => {
     store[SETTINGS_KEY] = { ...DEFAULT_SETTINGS, defaults: 'Dark mode' };
     expect((await getSettings()).defaults).toEqual(STARTER_DEFAULTS);
+  });
+});
+
+describe('rules in settings', () => {
+  it('start with the suggested rules, off', async () => {
+    const { rules } = await getSettings();
+    expect(rules).toEqual(STARTER_RULES);
+    expect(rules.every((r) => !r.enabled)).toBe(true);
+  });
+
+  it('keep quick changes in a row, each made on top of the last', async () => {
+    await Promise.all([
+      updateRules((r) => withRuleEnabled(r, 'every-page:dark-mode', true)),
+      updateRules((r) => withRuleAdded(r, 'video', 'stop-autoplay')),
+      updateRules((r) => withRuleOnSite(r, 'every-page:dark-mode', 'a.test', false)),
+      updateRules((r) => withRuleRemoved(r, 'article:reader-view')),
+    ]);
+    expect((await getSettings()).rules).toEqual([
+      { kind: 'every-page', action: 'dark-mode', enabled: true, except: ['a.test'] },
+      { kind: 'recipe', action: 'recipe-view', enabled: false, except: [] },
+      { kind: 'every-page', action: 'hide-popups', enabled: false, except: [] },
+      { kind: 'video', action: 'stop-autoplay', enabled: true, except: [] },
+    ]);
+  });
+
+  it('keep no rules once they are all removed', async () => {
+    await updateRules(() => []);
+    expect((await getSettings()).rules).toEqual([]);
+  });
+
+  it('drop rules Alter can’t apply, and a rule stored twice', async () => {
+    store[SETTINGS_KEY] = {
+      ...DEFAULT_SETTINGS,
+      rules: [
+        { kind: 'every-page', action: 'dark-mode', enabled: true, except: [] },
+        { kind: 'every-page', action: 'dark-mode', enabled: false, except: [] },
+        { kind: 'every-page', action: 'retired', enabled: true, except: [] },
+        { kind: 'video', action: 'recipe-view', enabled: true, except: [] },
+      ],
+    };
+    expect((await getSettings()).rules).toEqual([{ kind: 'every-page', action: 'dark-mode', enabled: true, except: [] }]);
   });
 });
 

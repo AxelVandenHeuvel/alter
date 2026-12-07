@@ -13,7 +13,7 @@ function isTransparent(color: string): boolean {
 }
 
 /** First opaque background found walking up from the element at the viewport center. */
-function visibleBackground(doc: Document): string {
+export function visibleBackground(doc: Document): string {
   const win = doc.defaultView!;
   let el: Element | null = doc.elementFromPoint(win.innerWidth / 2, win.innerHeight / 2);
   while (el) {
@@ -21,6 +21,10 @@ function visibleBackground(doc: Document): string {
     if (!isTransparent(bg)) return bg;
     el = el.parentElement;
   }
+  // With no background on <html>, the browser paints <body>'s across the whole canvas, under
+  // everything, including where the body's own box doesn't reach.
+  const body = doc.body ? win.getComputedStyle(doc.body).backgroundColor : null;
+  if (body && !isTransparent(body)) return body;
   // Nothing painted: the canvas color follows the used color-scheme.
   return win.getComputedStyle(doc.documentElement).colorScheme.includes('dark') ? 'rgb(18, 18, 18)' : 'rgb(255, 255, 255)';
 }

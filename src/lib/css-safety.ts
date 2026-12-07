@@ -44,7 +44,7 @@ export function checkCss(css: string): CssCheck {
   if (/@import\b/i.test(normalized)) problems.push('@import is not allowed (no remote stylesheets).');
   if (/\bexpression\s*\(/i.test(normalized)) problems.push('expression() is not allowed.');
   if (/javascript\s*:/i.test(normalized)) problems.push('javascript: URLs are not allowed.');
-  if (/-moz-binding|\bbehavior\s*:/i.test(normalized)) problems.push('-moz-binding and behavior are not allowed.');
+  if (/-moz-binding|(^|[^\w-])behavior\s*:/i.test(normalized)) problems.push('-moz-binding and behavior are not allowed.');
   if (/<\/?\s*style/i.test(normalized)) problems.push('HTML tags are not allowed inside CSS.');
 
   for (const match of normalized.matchAll(URL_FUNCTION)) {

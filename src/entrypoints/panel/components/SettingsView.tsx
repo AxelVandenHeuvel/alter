@@ -3,11 +3,28 @@ import { formatCost } from '../../../agent/pricing';
 import { plural } from '../../../lib/format';
 import { deleteAllPatches, type SiteSummary } from '../../../lib/patches';
 import { clearApiKey, getApiKey } from '../../../lib/secrets';
-import { LOOKS, MAX_DEFAULT_LENGTH, MAX_DEFAULTS, MODELS, STARTER_DEFAULTS, updateSettings, type Settings } from '../../../lib/settings';
+import {
+  ACTIONS,
+  actionsFor,
+  ALL_SITES,
+  action as actionInfo,
+  PAGE_KINDS,
+  ruleId,
+  ruleTitle,
+  withRuleAdded,
+  withRuleEnabled,
+  withRuleOnSite,
+  withRuleRemoved,
+  type ActionId,
+  type PageKindId,
+  type Rule,
+  type RuleSettings,
+} from '../../../lib/rules';
+import { LOOKS, MAX_DEFAULT_LENGTH, MAX_DEFAULTS, MODELS, STARTER_DEFAULTS, updateRules, updateSettings, type Settings } from '../../../lib/settings';
 import { RELEASES_PAGE } from '../../../lib/updates';
-import { useSiteSummaries, useSpend, useToggleShortcut } from '../hooks';
+import { useAllSitesAccess, useSiteSummaries, useSpend, useToggleShortcut } from '../hooks';
 import { ApiKeyForm } from './ApiKeyForm';
-import { CheckIcon, CloseIcon, ExternalIcon } from './icons';
+import { CheckIcon, ChevronIcon, CloseIcon, ExternalIcon } from './icons';
 import { openExtensionDetails } from './ScriptSetup';
 import { Toggle } from './Toggle';
 
@@ -85,6 +102,8 @@ export function SettingsView({
 
       <DefaultsSection defaults={settings.defaults} focus={focusDefaults} />
 
+      <RulesSection rules={settings.rules} />
+
       <UsageSection limit={settings.monthlyLimit} />
 
       <section className="settings-section">
@@ -131,7 +150,7 @@ export function SettingsView({
           banking, or password manager sites, and can't reach the internet.
         </p>
         <p className="muted">
-          On sites Alter can access, it keeps a copy of the data the site itself loads, in that tab only, so changes can
+          On sites you’ve given Alter access to one by one, it keeps a copy of the data the site itself loads, in that tab only, so changes can
           show things the site has but doesn't display. It never makes requests of its own. Only what Claude looks up in
           it while making a change is sent, like the page outline.
         </p>
@@ -311,6 +330,162 @@ function UsageSection({ limit }: { limit: number | null }) {
         Anthropic Console is the final word.
       </p>
     </section>
+  );
+}
+
+/** The user's rules for every site, or every site of a kind, each with the sites it's turned off on, and a way to add more. */
+function RulesSection({ rules }: { rules: RuleSettings }) {
+  const access = useAllSitesAccess();
+  const anyOn = rules.some((r) => r.enabled);
+  const requestAccess = () => chrome.permissions.request({ origins: [ALL_SITES] });
+
+  // Asked first, while the click still counts as the user's: Chrome only asks in response to one.
+  const withAccess = async (change: (current: RuleSettings) => RuleSettings) => {
+    if (!access && !(await requestAccess())) return;
+    await updateRules(change);
+  };
+
+  return (
+    <section className="settings-section" data-testid="rules-settings">
+      <h3>Rules for every site</h3>
+      <p className="muted">
+        Changes that apply on their own, on every site or every site of a kind. A change you save on a site comes first,
+        and you can turn a rule off on any site from Alter’s panel there.
+      </p>
+      {rules.length > 0 && (
+        <ul className="rule-list">
+          {rules.map((rule) => (
+            <RuleRow
+              key={ruleId(rule)}
+              rule={rule}
+              onToggle={(on) => void (on ? withAccess : updateRules)((current) => withRuleEnabled(current, ruleId(rule), on))}
+            />
+          ))}
+        </ul>
+      )}
+      <RuleBuilder rules={rules} onAdd={(kind, act) => void withAccess((current) => withRuleAdded(current, kind, act))} />
+      {anyOn && access === false ? (
+        <div className="rule-access" role="status">
+          <span>Rules are on, but Alter no longer has access to every site, so they don’t apply.</span>
+          <button className="button secondary small" type="button" onClick={() => void requestAccess()}>
+            Allow
+          </button>
+        </div>
+      ) : (
+        <p className="muted">
+          A rule needs access to every site to apply there, so Chrome asks once. On sites you haven’t changed, Alter only
+          applies your rules: it doesn’t keep their data and sends nothing about them.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function RuleRow({ rule, onToggle }: { rule: Rule; onToggle: (on: boolean) => void }) {
+  const id = ruleId(rule);
+  const title = ruleTitle(rule);
+  return (
+    <li className="rule-row" data-testid="rule-row">
+      <div className="rule-text">
+        <span className="rule-title">{title}</span>
+        <span className="rule-description">{actionInfo(rule.action).description}</span>
+        {rule.enabled && rule.except.length > 0 && (
+          <span className="rule-except">
+            <span>Off on</span>
+            {rule.except.map((site) => (
+              <button
+                key={site}
+                className="rule-except-site"
+                type="button"
+                onClick={() => void updateRules((current) => withRuleOnSite(current, id, site, true))}
+                aria-label={`Turn ${title} back on on ${site}`}
+                title="Turn back on here"
+              >
+                {site}
+                <CloseIcon size={10} />
+              </button>
+            ))}
+          </span>
+        )}
+      </div>
+      <Toggle checked={rule.enabled} label={`${rule.enabled ? 'Turn off' : 'Turn on'} ${title}`} onChange={onToggle} />
+      <button
+        className="icon-button rule-remove"
+        type="button"
+        onClick={() => void updateRules((current) => withRuleRemoved(current, id))}
+        aria-label={`Remove ${title}`}
+        title="Remove"
+      >
+        <CloseIcon size={12} />
+      </button>
+    </li>
+  );
+}
+
+/** "On [kind of page], [action]": a new rule from the kinds of page Alter knows and its built-in actions. */
+function RuleBuilder({ rules, onAdd }: { rules: RuleSettings; onAdd: (kind: PageKindId, action: ActionId) => void }) {
+  const [kind, setKind] = useState<PageKindId>('every-page');
+  const taken = new Set(rules.filter((r) => r.kind === kind).map((r) => r.action));
+  const available = actionsFor(kind).filter((a) => !taken.has(a.id));
+  const [picked, setPicked] = useState<ActionId | null>(null);
+  // Keep the pick when it still fits the kind of page; otherwise the first one that does.
+  const chosen = available.find((a) => a.id === picked) ?? available[0] ?? null;
+
+  return (
+    <form
+      className="rule-add"
+      data-testid="rule-builder"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (chosen) onAdd(kind, chosen.id);
+      }}
+    >
+      <span className="rule-add-on">On</span>
+      <Select label="Kind of page" value={kind} onChange={(value) => setKind(value as PageKindId)}>
+        {PAGE_KINDS.map((k) => (
+          <option key={k.id} value={k.id}>
+            {k.label}
+          </option>
+        ))}
+      </Select>
+      <Select label="Action" value={chosen?.id ?? ''} disabled={!chosen} onChange={(value) => setPicked(value as ActionId)}>
+        {chosen ? (
+          ACTIONS.filter((a) => available.includes(a)).map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.label}
+            </option>
+          ))
+        ) : (
+          <option value="">All added</option>
+        )}
+      </Select>
+      <button className="button secondary small" type="submit" disabled={!chosen}>
+        Add
+      </button>
+    </form>
+  );
+}
+
+function Select({
+  label,
+  value,
+  disabled = false,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: string;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className="select">
+      <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} aria-label={label}>
+        {children}
+      </select>
+      <ChevronIcon size={12} className="select-chevron" />
+    </span>
   );
 }
 

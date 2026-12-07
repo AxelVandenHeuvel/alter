@@ -18,6 +18,7 @@ import { Logo } from './components/Logo';
 import { Onboarding } from './components/Onboarding';
 import { SavedList } from './components/SavedList';
 import { SettingsView } from './components/SettingsView';
+import { SiteRules } from './components/SiteRules';
 import { Thread } from './components/Thread';
 import { conversationKey, conversations, useConversation } from './conversations';
 import { healthContext, usePageHealth } from './health';
@@ -212,6 +213,8 @@ export function App() {
           scriptsAvailable={scriptsAvailable}
         />
       )}
+
+      {view === 'chat' && hostname && <SiteRules key={hostname} hostname={hostname} rules={settings.rules} paused={settings.paused} health={health} />}
 
       {/* Keyed by view, so switching between the conversation and Settings starts at the top. */}
       <main className="main" key={view}>

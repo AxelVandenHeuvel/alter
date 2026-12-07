@@ -1,4 +1,5 @@
 import { Applier } from '../content/applier';
+import { RuleRunner } from '../content/rules';
 import { describeArea, pickArea } from '../content/select-area';
 import { Widget } from '../content/widget';
 import { computedStyles, pageSummary, queryElements } from '../content/inspect';
@@ -7,12 +8,12 @@ import { compare, graphicPairs, measure, type Measurement } from '../content/vis
 import { readPageData, searchPageData } from '../content/page-data';
 import { isPageRequest, type Envelope, type PageRequest, type PageResponses } from '../lib/messages';
 import { getPatches, normalizePatch, storageKey, type Patch } from '../lib/patches';
-import { getSettings, SETTINGS_KEY, type Settings } from '../lib/settings';
+import { getSettings, SETTINGS_KEY } from '../lib/settings';
 
 /**
  * The page agent. Injected on demand when the user opens Alter on a page (it hosts the floating panel),
- * and registered at document_start on hosts that have saved patches so they
- * apply before first paint.
+ * and registered at document_start on hosts that have saved patches (or on every site, while a rule
+ * is on) so they apply before first paint.
  */
 export default defineContentScript({
   registration: 'runtime',
@@ -24,8 +25,10 @@ export default defineContentScript({
     // one; it then removes what it added and stops responding, and the new copy takes over.
     const hostname = location.hostname;
     const applier = new Applier(document);
+    const rules = new RuleRunner(document, hostname, (layers, waiting) => applier.setRules(layers, waiting));
     const widget = new Widget(document);
     ctx.onInvalidated(() => {
+      rules.destroy();
       applier.destroy();
       widget.close();
     });
@@ -34,16 +37,24 @@ export default defineContentScript({
     ctx.setInterval(() => undefined, 2000);
 
     void Promise.all([getPatches(hostname), getSettings()]).then(([patches, settings]) => {
+      if (ctx.isInvalid) return;
       applier.setPaused(settings.paused);
       applier.setSaved(patches);
+      rules.set(settings.rules);
     });
 
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || ctx.isInvalid) return;
       const patchChange = changes[storageKey(hostname)];
       if (patchChange) applier.setSaved(((patchChange.newValue as Patch[] | undefined) ?? []).map(normalizePatch));
-      const settingsChange = changes[SETTINGS_KEY];
-      if (settingsChange) applier.setPaused(Boolean((settingsChange.newValue as Settings | undefined)?.paused));
+      if (changes[SETTINGS_KEY]) {
+        // Read back through getSettings, which fills in and checks what's stored.
+        void getSettings().then((settings) => {
+          if (ctx.isInvalid) return;
+          applier.setPaused(settings.paused);
+          rules.set(settings.rules);
+        });
+      }
     });
 
     // How the page looked before the current run of previews; each preview is checked against it.
@@ -94,7 +105,7 @@ export default defineContentScript({
           return { selection };
         }
         case 'alter:health':
-          return applier.health();
+          return { ...applier.health(), rules: rules.state };
         case 'alter:visualCheck':
           if (!applier.state.previewActive) return null;
           lastChecked = measure(document, beforePreview);

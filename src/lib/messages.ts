@@ -1,4 +1,5 @@
 import type { CssHealth } from '../content/health';
+import type { RuleStates } from '../content/rules';
 import type { DataSearch, PageDataSummary } from '../content/page-data';
 import type { AreaSelection } from '../content/select-area';
 import type { Box, GraphicPair, VisualReport } from '../content/visual-check';
@@ -135,6 +136,8 @@ export interface PageHealth {
   darkModeActive: boolean;
   focus: FocusStatus;
   paused: boolean;
+  /** What each of the user's rules is doing on the page (see RuleRunner). */
+  rules: RuleStates;
 }
 
 export type PageResponse<T extends PageRequest['type']> = PageResponses[T];

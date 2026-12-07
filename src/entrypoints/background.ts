@@ -10,10 +10,22 @@ import {
 import { getPatchedHostnames, hostnameFromKey, storageKey, type Patch } from '../lib/patches';
 import { refreshSavedPresets } from '../lib/presets';
 import { RATES_KEY } from '../lib/rates';
-import { refreshOpenTabs, SYNC_REQUEST, syncRegistration } from '../lib/registration';
-import { SETTINGS_KEY } from '../lib/settings';
+import { startPageAgentIfMissing } from '../lib/page-client';
+import { refreshOpenTabs, rulesActive, SYNC_REQUEST, syncRegistration } from '../lib/registration';
+import { cleanRuleSettings } from '../lib/rules';
+import { SETTINGS_KEY, type Settings } from '../lib/settings';
 import { forgetTabSession } from '../lib/tab-session';
 import { reconcileHost, refreshRatesForSavedScripts, syncRegisteredScripts } from '../lib/userscripts';
+
+/**
+ * Rules apply on every site, including tabs that were open before a rule was turned on: start the
+ * page agent in those that don't have it. Tabs that have it hear the change themselves.
+ */
+async function startRulesInOpenTabs(): Promise<void> {
+  if (!(await rulesActive())) return;
+  const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
+  await Promise.all(tabs.map((tab) => (tab.id === undefined ? undefined : startPageAgentIfMissing(tab.id).catch(() => undefined))));
+}
 
 export default defineBackground(() => {
   // Alter floats over the page it's working on: the icon and the shortcut toggle it, the menu opens it.
@@ -57,6 +69,7 @@ export default defineBackground(() => {
     syncAll();
     // Open pages still run the previous copy of Alter; give them a fresh one, then restart their scripts.
     enqueue('refresh open tabs', refreshOpenTabs);
+    enqueue('rule tabs', startRulesInOpenTabs);
     reconcileAllHosts();
   });
   chrome.runtime.onStartup.addListener(syncAll);
@@ -88,6 +101,8 @@ export default defineBackground(() => {
     if (settingsChanged) {
       reconcileAllHosts();
       void syncAllTabs();
+      const rulesOf = (value: unknown) => JSON.stringify(cleanRuleSettings((value as Partial<Settings> | undefined)?.rules));
+      if (rulesOf(changes[SETTINGS_KEY]!.oldValue) !== rulesOf(changes[SETTINGS_KEY]!.newValue)) enqueue('rule tabs', startRulesInOpenTabs);
     }
     for (const hostname of hostnames) {
       const change = changes[storageKey(hostname)]!;
@@ -98,6 +113,9 @@ export default defineBackground(() => {
       if (!settingsChanged) void syncAllTabs(hostname);
     }
   });
+
+  // Access to every site (for rules) can be granted from Settings: bring open tabs along.
+  chrome.permissions.onAdded.addListener(() => enqueue('rule tabs', startRulesInOpenTabs));
 
   // A conversation and its preview belong to one page load. When the tab loads a new document
   // (reload or navigation, not in-page history changes) or closes, they end, even with Alter closed.

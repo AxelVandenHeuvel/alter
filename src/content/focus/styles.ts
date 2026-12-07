@@ -125,4 +125,38 @@ export const FOCUS_STYLES = `
   background: ${BRAND.accent};
   border-color: transparent;
 }
+
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 16px 0 14px;
+  border-radius: 18px;
+  border: 1px solid #e6e6e3;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1d1d1f;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  backdrop-filter: saturate(1.4) blur(12px);
+  font: 500 13px/1 ${BRAND.font};
+  white-space: nowrap;
+  /* Pages that load quickly never show it. */
+  animation: waiting-in 0.2s ease-out 0.3s both;
+}
+.waiting.theme-dark { border-color: #2c2c31; background: rgba(28, 28, 31, 0.94); color: #e8e6e3; }
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid ${BRAND.accent};
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+.theme-dark .spinner { border-color: ${BRAND.accentOnDark}; border-right-color: transparent; }
+@keyframes waiting-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .waiting { animation: none; }
+  .spinner { animation: none; border-right-color: inherit; opacity: 0.6; }
+}
 `;

@@ -2,10 +2,12 @@ import { disable as disableDarkReader, enable as enableDarkReader, setFetchMetho
 import { FocusView } from './focus/view';
 import { cssHealth, type CssHealth } from './health';
 import type { PageHealth } from '../lib/messages';
+import { AutoplayBlocker } from './autoplay';
+import type { RuleLayer, WaitingView } from './rules';
 import { effectiveContent, type DarkMode, type Patch, type StyleContent } from '../lib/patches';
 
 /**
- * Renders saved patches plus the live preview into the page.
+ * Renders the user's rules, saved patches, and the live preview into the page.
  *
  * CSS goes into <style> elements appended to <html> (after <head> and <body>,
  * so they win cascade ties against page styles). They carry the `darkreader`
@@ -29,27 +31,44 @@ setFetchMethod(async (url) => {
   }
 });
 
+/** Page health as far as rendering goes; the page agent adds what the rules are doing. */
+export type StyleHealth = Omit<PageHealth, 'rules'>;
+
 export class Applier {
   private saved: Patch[] = [];
+  private rules: RuleLayer[] = [];
+  private waiting: WaitingView | null = null;
   private preview: StyleContent | null = null;
   private replaces: string | null = null;
   private paused = false;
   /** While the user compares, the page shows as it was before the preview; health reports what it was with it. */
-  private comparing: { health: PageHealth } | null = null;
+  private comparing: { health: StyleHealth } | null = null;
   private activeDarkMode: DarkMode | null = null;
   private readonly styles = new Map<string, HTMLStyleElement>();
   private readonly observer: MutationObserver;
   private destroyed = false;
   private readonly focus: FocusView;
+  private readonly autoplay: AutoplayBlocker;
 
   constructor(private readonly doc: Document) {
     // Some apps rewrite <html>'s children; put our styles back if they get removed.
     this.observer = new MutationObserver(() => this.reattach());
     this.focus = new FocusView(doc);
+    this.autoplay = new AutoplayBlocker(doc);
   }
 
   setSaved(patches: Patch[]): void {
     this.saved = patches;
+    this.render();
+  }
+
+  /**
+   * The user's rules that apply on this page (see RuleRunner); beneath the site's own changes.
+   * `waiting` is a view a rule is about to open, once enough of the page has loaded.
+   */
+  setRules(layers: RuleLayer[], waiting: WaitingView | null = null): void {
+    this.rules = layers;
+    this.waiting = waiting;
     this.render();
   }
 
@@ -83,7 +102,7 @@ export class Applier {
   }
 
   /** What each change is doing on the page: how much of its CSS applies here, and the built-in engines. */
-  health(): PageHealth {
+  health(): StyleHealth {
     if (this.comparing) return this.comparing.health;
     const css: Record<string, CssHealth> = {};
     for (const [id, el] of this.styles) css[id] = cssHealth(this.doc, el.sheet);
@@ -103,13 +122,19 @@ export class Applier {
     if (this.activeDarkMode) disableDarkReader();
     this.activeDarkMode = null;
     this.focus.destroy();
+    this.autoplay.set(false);
   }
 
   private render(): void {
     if (this.destroyed) return;
     // Pausing hides saved patches but keeps an in-progress preview visible.
     const preview = this.comparing ? null : this.preview;
-    const { styles, darkMode, focus } = effectiveContent(this.paused ? [] : this.saved, preview, this.replaces);
+    const { styles, darkMode, focus } = effectiveContent(
+      this.paused ? [] : this.saved,
+      preview,
+      this.replaces,
+      this.paused ? [] : this.rules,
+    );
 
     const wanted = new Set(styles.map((s) => s.id));
     for (const [id, el] of this.styles) {
@@ -131,6 +156,9 @@ export class Applier {
     this.reattach();
     this.renderDarkMode(darkMode.enabled ? darkMode : null);
     this.focus.set(focus);
+    // Only while no view is set: one the site's own changes open isn't waiting on the rule.
+    this.focus.setWaiting(focus.mode === 'off' && !this.paused ? this.waiting : null);
+    this.autoplay.set(!this.paused && this.rules.some((r) => r.behavior === 'stop-autoplay'));
 
     if (this.styles.size > 0) this.observer.observe(this.doc.documentElement, { childList: true });
     else this.observer.disconnect();

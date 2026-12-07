@@ -1,4 +1,5 @@
 import type { FocusStatus } from '../../lib/messages';
+import type { WaitingView } from '../rules';
 import { FOCUS_OFF, type FocusSettings } from '../../lib/patches';
 import { extractArticle, extractRecipe, type Article, type Recipe } from './extract';
 import { safeUrl, sanitizeArticleHtml } from './sanitize';
@@ -20,6 +21,9 @@ export class FocusView {
   private host: HTMLElement | null = null;
   private root: ShadowRoot | null = null;
   private reopen: HTMLElement | null = null;
+  /** The note that a view is on its way, while the page loads. */
+  private waitingNote: HTMLElement | null = null;
+  private waitingFor: WaitingView | null = null;
   /** The page URL the user closed the view on; it stays closed there until they reopen it. */
   private closedAt: string | null = null;
   private url: string;
@@ -37,14 +41,27 @@ export class FocusView {
 
   set(next: FocusSettings): void {
     const same =
-      next.mode === this.settings.mode && next.theme === this.settings.theme && next.textSize === this.settings.textSize;
+      next.mode === this.settings.mode &&
+      next.theme === this.settings.theme &&
+      next.textSize === this.settings.textSize &&
+      Boolean(next.exact) === Boolean(this.settings.exact);
     if (same) return;
     this.settings = next;
     this.closedAt = null;
     this.refresh();
   }
 
+  /** Show that a view is about to open (or stop showing it), while no view is up. */
+  setWaiting(view: WaitingView | null): void {
+    if (view === this.waitingFor) return;
+    this.waitingFor = view;
+    this.waitingNote?.remove();
+    this.waitingNote = null;
+    if (view) this.showWaiting(view);
+  }
+
   destroy(): void {
+    this.setWaiting(null);
     this.settings = FOCUS_OFF;
     this.unmount();
     clearTimeout(this.retryTimer);
@@ -65,13 +82,14 @@ export class FocusView {
     }
     this.watchNavigation();
 
-    if (this.doc.readyState === 'loading') {
+    const loading = this.doc.readyState === 'loading';
+    const found = loading ? this.findWhileLoading(mode) : this.find(mode);
+    if (loading && !found) {
       this.status = { state: 'looking' };
       this.doc.addEventListener('DOMContentLoaded', () => this.refresh(), { once: true });
       return;
     }
 
-    const found = this.find(mode);
     if (!found) {
       if (attempt < RETRY_DELAYS_MS.length) {
         this.status = { state: 'looking' };
@@ -92,10 +110,30 @@ export class FocusView {
     this.mount(found);
   }
 
+  /** A recipe's data often arrives long before the rest of the page: show it straight away. */
+  private findWhileLoading(mode: 'reader' | 'recipe'): Found | null {
+    const recipe = mode === 'recipe' ? extractRecipe(this.doc) : null;
+    return recipe ? { view: 'recipe', recipe, fellBack: false } : null;
+  }
+
+  /**
+   * Put a host added before the page's <body> arrived back above it (and below Alter's floating
+   * panel), keeping where the reader had scrolled to: moving it resets that.
+   */
+  private raise(host: HTMLElement, root: ShadowRoot): void {
+    const body = this.doc.body;
+    if (!host.isConnected || !body || !(host.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+    const sheet = root.querySelector('.sheet');
+    const scrolled = sheet?.scrollTop ?? 0;
+    this.doc.documentElement.insertBefore(host, this.doc.querySelector('[data-alter-widget]'));
+    if (sheet) sheet.scrollTop = scrolled;
+  }
+
   private find(mode: 'reader' | 'recipe'): Found | null {
     if (mode === 'recipe') {
       const recipe = extractRecipe(this.doc);
       if (recipe) return { view: 'recipe', recipe, fellBack: false };
+      if (this.settings.exact) return null;
     }
     const article = extractArticle(this.doc);
     return article ? { view: 'reader', article, fellBack: mode === 'recipe' } : null;
@@ -108,7 +146,8 @@ export class FocusView {
       if (this.doc.location.href === this.url) return;
       this.url = this.doc.location.href;
       this.closedAt = null;
-      this.refresh();
+      // A rule decides afresh for the new page, and sets the view again if it still fits.
+      if (!this.settings.exact) this.refresh();
     }, 1000);
   }
 
@@ -123,10 +162,12 @@ export class FocusView {
     root.append(style);
     // Below Alter's own floating panel when it's open (same z-index, so DOM order decides).
     this.doc.documentElement.insertBefore(host, this.doc.querySelector('[data-alter-widget]'));
+    if (this.doc.readyState === 'loading') this.doc.addEventListener('DOMContentLoaded', () => this.raise(host, root), { once: true });
     return { host, root };
   }
 
   private mount(found: Found): void {
+    this.setWaiting(null);
     const { host, root } = this.createHost();
     host.style.inset = '0';
     this.host = host;
@@ -181,6 +222,19 @@ export class FocusView {
       this.refresh();
     });
     root.append(button);
+  }
+
+  private showWaiting(view: WaitingView): void {
+    const { host, root } = this.createHost();
+    host.style.right = '20px';
+    host.style.bottom = '20px';
+    host.style.pointerEvents = 'none';
+    this.waitingNote = host;
+    const theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    const note = this.el('div', `waiting theme-${theme}`);
+    note.setAttribute('role', 'status');
+    note.append(this.el('span', 'spinner'), this.el('span', undefined, view === 'recipe' ? 'Opening recipe view…' : 'Opening reader view…'));
+    root.append(note);
   }
 
   private unmount(): void {

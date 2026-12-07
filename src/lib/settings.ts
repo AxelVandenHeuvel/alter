@@ -1,5 +1,7 @@
 /** Non-secret preferences. Readable by content scripts, so never store the API key here. */
 
+import { cleanRuleSettings, STARTER_RULES, type RuleSettings } from './rules';
+
 /** Opus isn't offered: it costs far more and restyling a page doesn't need it. */
 export const MODELS = [
   { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', hint: 'Recommended' },
@@ -62,6 +64,8 @@ export interface Settings {
   look: Look;
   /** Requests the user makes on many sites, offered in one click on every site. */
   defaults: string[];
+  /** The user's rules: built-in changes applied on every site, or every site of a kind (see rules.ts). */
+  rules: RuleSettings;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -70,6 +74,7 @@ export const DEFAULT_SETTINGS: Settings = {
   paused: false,
   look: 'plain',
   defaults: STARTER_DEFAULTS,
+  rules: STARTER_RULES,
 };
 
 export const SETTINGS_KEY = 'settings';
@@ -87,12 +92,22 @@ export async function getSettings(): Promise<Settings> {
     Array.isArray(stored.defaults) && stored.defaults.every((d) => typeof d === 'string')
       ? cleanDefaults(stored.defaults)
       : DEFAULT_SETTINGS.defaults;
-  return { model, monthlyLimit, paused, look, defaults };
+  return { model, monthlyLimit, paused, look, defaults, rules: cleanRuleSettings(stored.rules) };
 }
 
 export async function updateSettings(changes: Partial<Settings>): Promise<Settings> {
   const next = { ...(await getSettings()), ...changes };
   next.defaults = cleanDefaults(next.defaults);
+  next.rules = cleanRuleSettings(next.rules);
   await chrome.storage.local.set({ [SETTINGS_KEY]: next });
   return next;
+}
+
+let ruleWrites: Promise<unknown> = Promise.resolve();
+
+/** Change the rules from what's stored now, one change at a time, so quick toggles can't undo each other. */
+export function updateRules(change: (rules: RuleSettings) => RuleSettings): Promise<Settings> {
+  const run = ruleWrites.then(async () => updateSettings({ rules: change((await getSettings()).rules) }));
+  ruleWrites = run.catch(() => undefined);
+  return run;
 }

@@ -1,5 +1,6 @@
 import type { PageSummary } from './messages';
 import { DARK_MODE_OFF, FOCUS_OFF, hostnameFromKey, modifyPatches, normalizePatch, type Patch, type PatchContent } from './patches';
+import { ARTICLE_WORDS } from './rules';
 
 /**
  * Ready-made changes: written and tested once, saved in one click, with no request to the model
@@ -214,9 +215,6 @@ export const BUILT_IN_PRESETS = {
     content: { css: '', focus: { mode: 'recipe', theme: 'auto', textSize: 'normal' } },
   },
 } satisfies Record<string, Preset>;
-
-/** Below this, the reader view isn't worth offering: the page is mostly not an article. */
-const ARTICLE_WORDS = 250;
 
 const ALL_PRESETS: Preset[] = [...SITE_PRESETS.flatMap((s) => s.presets), ...Object.values(BUILT_IN_PRESETS)];
 

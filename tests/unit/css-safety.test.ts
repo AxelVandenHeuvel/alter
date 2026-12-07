@@ -22,6 +22,8 @@ describe('checkCss', () => {
     ['a { width: expression(alert(1)) }', 'expression'],
     ['a { background: url(javascript:alert(1)) }', 'javascript:'],
     ['a { -moz-binding: url(x.xml#y) }', '-moz-binding'],
+    ['a { behavior: url(x.htc) }', 'behavior'],
+    ['a{behavior:url(x.htc)}', 'behavior'],
   ])('rejects %s', (css, expected) => {
     const result = checkCss(css);
     expect(result.ok).toBe(false);
@@ -36,6 +38,10 @@ describe('checkCss', () => {
     // A comment splits a token in CSS, so these are harmless in the browser too.
     expect(checkCss('a { background: u/**/rl(https://evil.example) }').ok).toBe(true);
     expect(checkCss('@imp/* x */ort "x.css";').ok).toBe(true);
+  });
+
+  it('allows properties that only end in "behavior", like scroll-behavior', () => {
+    expect(checkCss('html { scroll-behavior: auto; overscroll-behavior: contain }').ok).toBe(true);
   });
 
   it('rejects oversized CSS', () => {

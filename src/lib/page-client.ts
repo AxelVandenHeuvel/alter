@@ -35,6 +35,18 @@ export async function ensurePageAgent(tabId: number): Promise<void> {
 }
 
 /**
+ * Start the page agent in a tab where it isn't running, without Alter's copy of the site's data
+ * (which only sites the user gave access to one by one keep). For rules turned on while tabs are open.
+ */
+export async function startPageAgentIfMissing(tabId: number): Promise<void> {
+  try {
+    await rawSend(tabId, { type: 'alter:ping' });
+  } catch {
+    await chrome.scripting.executeScript({ target: { tabId }, files: [PAGE_AGENT_FILE] });
+  }
+}
+
+/**
  * Ask the page agent only if it is already running there; never inject it.
  * For background polling, which shouldn't put Alter into a page by itself.
  */

@@ -53,6 +53,15 @@ Your saved changes and key are kept, since Chrome ties them to that folder.
   On X: hide ads, trends and news, "Who to follow", Grok, or the Premium prompts.
   They need no key, and without one Alter also offers its built-in dark mode and reader view on any site.
   Each is saved like any other change, so it can be turned off or deleted, and a new release of Alter updates the ones you've added.
+- **Rules for every site**, in Settings, apply a built-in change on their own, on every page or every page of a kind: "On *recipe pages*, *recipe view*".
+  You make your own from the kinds of page Alter recognizes (articles, recipes, product pages, video pages, search results, and forums) and its built-in actions (dark mode, the reader and recipe views, larger text, reduced motion, stopping autoplay, and hiding comments or pop-ups).
+  Alter starts you with a few, off: dark mode everywhere (sites that are dark already are left alone), the recipe view on recipe pages, the reader view on articles, and hiding pop-ups.
+  Most kinds of page are recognized by the schema.org and Open Graph data pages declare; search results by the search box showing what the address says was searched for, and video pages by a video taking up most of the window.
+  Hiding comments and pop-ups works by the names the common comment systems and consent and sign-up tools use, so it covers most sites, not every one; pop-ups are hidden, not answered.
+  A change you save on a site comes first, and each rule can be turned off on one site from the panel there.
+  The recipe view opens as soon as a page's recipe data arrives, usually before the page shows.
+  An article needs its text first, so while one loads a note in the corner says the reader view is on its way.
+  They need no key, and ask Chrome once for access to every site.
 - **Your defaults** are requests you make on many sites, like "Create a dark mode" or "Show just the article", ready in one click when you open Alter on any site.
   During a conversation they stay above the message box.
   Alter starts you with a few; add, edit, or remove them in Settings (or with **Edit** next to them).
@@ -135,8 +144,9 @@ Alter has no account and no servers of its own.
 
 - **To Anthropic**, only when you ask for a change: an outline of the current page (without form values, and with email addresses and long numbers removed), any screenshot you attach, and what the model looks up while making the change.
 - **Kept in your browser**: your API key, saved changes, conversations, and spending totals.
-- **Copies of site data**: on sites Alter has access to, it keeps copies of the data the site itself loads, in that tab only, so changes can show things the site has but doesn't display.
+- **Copies of site data**: on sites you've given Alter access to one by one, it keeps copies of the data the site itself loads, in that tab only, so changes can show things the site has but doesn't display.
   Only what the model looks up in it while making a change is sent.
+- **Rules**: access to every site, which rules need, only lets Alter apply your rules there; it keeps no copies of those sites' data.
 - **Exchange rates**: when a change converts prices, Alter downloads the European Central Bank's rates through [Frankfurter](https://frankfurter.dev), at most twice a day.
 - **Update check**: once a day, Alter asks GitHub for the latest release.
 

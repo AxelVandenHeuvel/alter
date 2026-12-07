@@ -3,6 +3,7 @@ import { hostnameOf, isModifiable, originPattern } from '../../lib/host';
 import { TOGGLE_COMMAND } from '../../lib/launcher';
 import { getPatches, getSiteSummaries, hostnameFromKey, normalizePatch, storageKey, type Patch, type SiteSummary } from '../../lib/patches';
 import { getApiKey } from '../../lib/secrets';
+import { ALL_SITES } from '../../lib/rules';
 import { getSettings, SETTINGS_KEY, type Settings } from '../../lib/settings';
 import { getSpend, SPEND_KEY, type MonthlySpend } from '../../lib/spend';
 import { isNewer, latestRelease } from '../../lib/updates';
@@ -92,6 +93,22 @@ export function useHostPermission(hostname: string | null): boolean | null {
     };
   }, [hostname, setGranted]);
 
+  return granted;
+}
+
+/** Whether Alter may work on every site, which rules need. Null while checking. */
+export function useAllSitesAccess(): boolean | null {
+  const [granted, setGranted] = useState<boolean | null>(null);
+  useEffect(() => {
+    const check = () => void chrome.permissions.contains({ origins: [ALL_SITES] }).then(setGranted);
+    check();
+    chrome.permissions.onAdded.addListener(check);
+    chrome.permissions.onRemoved.addListener(check);
+    return () => {
+      chrome.permissions.onAdded.removeListener(check);
+      chrome.permissions.onRemoved.removeListener(check);
+    };
+  }, []);
   return granted;
 }
 

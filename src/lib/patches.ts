@@ -20,6 +20,11 @@ export interface FocusSettings {
   mode: 'off' | 'reader' | 'recipe';
   theme: 'auto' | 'light' | 'sepia' | 'dark';
   textSize: 'normal' | 'large';
+  /**
+   * Show only this view, and leave following the page to whoever set it: a rule knows the kind of
+   * page, so the recipe view mustn't fall back to the reader view, nor follow the site to a new page.
+   */
+  exact?: boolean;
 }
 
 export const FOCUS_OFF: FocusSettings = { mode: 'off', theme: 'auto', textSize: 'normal' };
@@ -138,7 +143,7 @@ export async function getPatchedHostnames(): Promise<string[]> {
 }
 
 /**
- * Collapse the enabled saved patches plus an optional preview into what the page
+ * Collapse the rules, the enabled saved patches, and an optional preview into what the page
  * should render. Later entries win for dark mode settings; CSS is layered in order.
  */
 export function effectiveContent(
@@ -146,10 +151,13 @@ export function effectiveContent(
   preview: StyleContent | null,
   /** A saved patch the preview is a revision of; hidden while the preview shows. */
   replaces: string | null = null,
+  /** The user's rules that apply on the page; first, so the site's own changes win over them. */
+  rules: { id: string; content: StyleContent }[] = [],
 ): { styles: { id: string; css: string }[]; darkMode: DarkMode; focus: FocusSettings } {
-  const layers: { id: string; content: StyleContent }[] = saved
-    .filter((p) => p.enabled && !(preview && p.id === replaces))
-    .map((p) => ({ id: p.id, content: p }));
+  const layers: { id: string; content: StyleContent }[] = [
+    ...rules,
+    ...saved.filter((p) => p.enabled && !(preview && p.id === replaces)).map((p) => ({ id: p.id, content: p })),
+  ];
   if (preview) layers.push({ id: 'preview', content: preview });
 
   let darkMode = DARK_MODE_OFF;

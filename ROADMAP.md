@@ -142,6 +142,10 @@ Arc [stops working on December 22, 2026](https://9to5mac.com/2026/10/22/arc-brow
    Defaults that can be turned on everywhere: "dark mode everywhere", "never autoplay video", "on every news site, hide comments".
    The type of page can come from the schema.org data most pages carry (NewsArticle, Recipe, Product) or from Readability.
    Competitors work one site at a time.
+   **Started December 2026:** Settings has a rule builder: "On [kind of page], [action]", each rule with the sites it's turned off on.
+   The kinds are every page, articles, recipes, product pages, video pages, search results, and forums; the actions are dark mode (skipping sites that are dark already), the reader and recipe views, larger text, reduced motion, stopping autoplay, and hiding comments or pop-ups.
+   They're built in, so they need no key and no model call per site.
+   Still to do: rules Claude writes for a kind of page from your own words ("hide the related videos on news sites"), which need a change made per site and watched for breakage; stopping autoplay in embedded players, which run in frames Alter doesn't reach yet (see "Reach into embedded frames").
 4. **A reading profile that follows you.**
    Set text size, spacing, line length, a minimum contrast, and larger click targets once; Alter applies them on every site and the visual check confirms each site meets them.
    This is the honest version of accessibility overlays, which the FTC fined accessiBe $1M over: the user controls it, and it never claims to make a site compliant.
