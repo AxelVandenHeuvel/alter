@@ -75,4 +75,11 @@ describe('opening Alter', () => {
     expect(chromeMock.action.setBadgeText).toHaveBeenLastCalledWith({ tabId: 3, text: '' });
     expect(chromeMock.action.setTitle).toHaveBeenLastCalledWith({ tabId: 3, title: 'Open Alter' });
   });
+
+  it('lets a tab close while its icon is being updated', async () => {
+    chromeMock.action.setBadgeText.mockRejectedValueOnce(new Error('No tab with id: 1410549995.'));
+    await expect(syncActionForTab(3, 'https://news.example/')).resolves.toBeUndefined();
+    chromeMock.action.setBadgeText.mockRejectedValueOnce(new Error('Something else went wrong'));
+    await expect(syncActionForTab(3, 'https://news.example/')).rejects.toThrow('Something else went wrong');
+  });
 });

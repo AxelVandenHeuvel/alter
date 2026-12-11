@@ -200,7 +200,9 @@ export class Widget {
     this.host = this.card = this.frame = this.pill = null;
     this.stateValue = 'closed';
     removeEventListener('resize', this.onResize);
-    chrome.storage.onChanged.removeListener(this.onStorageChanged);
+    // A copy of the page agent cut off by an extension reload closes its panel too, and by then
+    // its extension APIs are gone (chrome.storage is undefined). Its listener died with them.
+    chrome.storage?.onChanged.removeListener(this.onStorageChanged);
   }
 
   /** Hide the panel without closing it (its frame keeps running), e.g. while taking a screenshot. */

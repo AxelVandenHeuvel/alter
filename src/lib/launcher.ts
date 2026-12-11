@@ -58,14 +58,24 @@ export async function activeChangeCount(hostname: string | null): Promise<number
 export async function syncActionForTab(tabId: number, url: string | undefined): Promise<void> {
   const modifiable = isModifiable(url);
   const count = modifiable ? await activeChangeCount(hostnameOf(url)) : 0;
-  await Promise.all([
-    chrome.action.setPopup({ tabId, popup: modifiable ? '' : UNSUPPORTED_POPUP }),
-    chrome.action.setBadgeText({ tabId, text: count > 0 ? String(count) : '' }),
-    chrome.action.setTitle({
-      tabId,
-      title: count > 0 ? `${DEFAULT_TITLE} (${plural(count, 'saved change')} on here)` : DEFAULT_TITLE,
-    }),
-  ]);
+  try {
+    await Promise.all([
+      chrome.action.setPopup({ tabId, popup: modifiable ? '' : UNSUPPORTED_POPUP }),
+      chrome.action.setBadgeText({ tabId, text: count > 0 ? String(count) : '' }),
+      chrome.action.setTitle({
+        tabId,
+        title: count > 0 ? `${DEFAULT_TITLE} (${plural(count, 'saved change')} on here)` : DEFAULT_TITLE,
+      }),
+    ]);
+  } catch (error) {
+    // The tab can close (or be swapped for a prerendered one) while the count is read.
+    // It has no icon left to update then, so that's not a failure.
+    if (!isGoneTabError(error)) throw error;
+  }
+}
+
+function isGoneTabError(error: unknown): boolean {
+  return error instanceof Error && /^No tab with id/.test(error.message);
 }
 
 /** The badge's look is the same in every tab; set it once per service worker start. */
@@ -82,6 +92,6 @@ export async function syncAllTabs(hostname?: string): Promise<void> {
   await Promise.all(
     tabs
       .filter((tab) => tab.id !== undefined && (hostname === undefined || hostnameOf(tab.url) === hostname))
-      .map((tab) => syncActionForTab(tab.id!, tab.url).catch(() => undefined)),
+      .map((tab) => syncActionForTab(tab.id!, tab.url)),
   );
 }
