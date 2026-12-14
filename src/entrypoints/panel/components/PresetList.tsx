@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Preset } from '../../../lib/presets';
+import { PlusIcon } from './icons';
 
 /**
  * Ready-made changes, each saved for the site with one click. Unlike a default, which is a request
@@ -17,7 +18,7 @@ export function PresetList({ presets, onAdd }: { presets: Preset[]; onAdd: (pres
     }
   };
   return (
-    <ul>
+    <ul className="preset-list">
       {presets.map((preset) => (
         <li key={preset.id}>
           <button
@@ -33,7 +34,14 @@ export function PresetList({ presets, onAdd }: { presets: Preset[]; onAdd: (pres
               <span className="preset-description">{preset.description}</span>
             </span>
             <span className="preset-add" aria-hidden="true">
-              {adding === preset.id ? 'Adding…' : 'Add'}
+              {adding === preset.id ? (
+                'Adding…'
+              ) : (
+                <>
+                  <PlusIcon size={12} />
+                  Add
+                </>
+              )}
             </span>
           </button>
         </li>

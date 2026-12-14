@@ -186,3 +186,10 @@ export const ArrowRightIcon = (p: IconProps) => (
     <path d="m12 5 7 7-7 7" />
   </Icon>
 );
+
+export const PlusIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5 12h14" />
+    <path d="M12 5v14" />
+  </Icon>
+);

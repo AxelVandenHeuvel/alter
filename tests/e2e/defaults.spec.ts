@@ -4,7 +4,7 @@ const STARTERS = ['Create a dark mode', 'Show just the article', 'Make the text 
 
 test('the defaults are listed when Alter opens, and edited in Settings', async ({ panel }) => {
   const defaults = panel.getByTestId('defaults');
-  await expect(defaults.locator('.suggestion')).toHaveText(STARTERS);
+  await expect(defaults.locator('.default-chip')).toHaveText(STARTERS);
 
   // Edit opens Settings ready to add one.
   await defaults.getByRole('button', { name: 'Edit' }).click();
@@ -27,7 +27,7 @@ test('the defaults are listed when Alter opens, and edited in Settings', async (
   await expect(section.getByLabel('Edit “Hide pop-ups”')).toBeVisible();
 
   await panel.getByRole('button', { name: 'Back' }).click();
-  await expect(defaults.locator('.suggestion')).toHaveText(['Create a dark mode', 'Show just the article', 'Hide pop-ups', 'Use a serif font']);
+  await expect(defaults.locator('.default-chip')).toHaveText(['Create a dark mode', 'Show just the article', 'Hide pop-ups', 'Use a serif font']);
 });
 
 test('removing every default leaves a way back to the suggested ones', async ({ panel }) => {
@@ -38,7 +38,7 @@ test('removing every default leaves a way back to the suggested ones', async ({ 
 
   await panel.getByRole('button', { name: 'Back' }).click();
   const defaults = panel.getByTestId('defaults');
-  await expect(defaults.locator('.suggestion')).toHaveCount(0);
+  await expect(defaults.locator('.default-chip')).toHaveCount(0);
   await defaults.getByRole('button', { name: 'Add' }).click();
 
   await section.getByRole('button', { name: 'Use the suggested ones' }).click();

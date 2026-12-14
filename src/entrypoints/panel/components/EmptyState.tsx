@@ -6,7 +6,7 @@ import { builtInPresetsFor, notYetAdded, sitePresetsFor, type Preset } from '../
 import type { ModelId } from '../../../lib/settings';
 import { useToggleShortcut } from '../hooks';
 import { ApiKeyForm } from './ApiKeyForm';
-import { ArrowRightIcon, CropIcon, ExternalIcon } from './icons';
+import { CropIcon, ExternalIcon } from './icons';
 import { PresetList } from './PresetList';
 
 /** How long to wait for the page before giving up on suggestions that fit it. */
@@ -78,7 +78,7 @@ export function EmptyState({
   return (
     <div className="empty">
       <h2>What should {hostname} look like?</h2>
-      <p className="empty-lead">Describe a change to preview it on the page. Save it to keep it every time you visit.</p>
+      <p className="empty-lead">Describe a change below, or start from one of these.</p>
 
       {presets}
 
@@ -92,7 +92,7 @@ export function EmptyState({
           </button>
         </div>
         {defaults.length ? (
-          <SuggestionList items={defaults} onPick={onPick} />
+          <DefaultChips items={defaults} onPick={onPick} />
         ) : (
           <p className="suggestions-empty">Requests you make on many sites, ready in one click on every site.</p>
         )}
@@ -135,7 +135,7 @@ function WithoutKey({
   return (
     <div className="empty">
       <h2>What should {hostname} look like?</h2>
-      <p className="empty-lead">Pick a ready-made change. It applies right away and stays every time you visit.</p>
+      <p className="empty-lead">Add a ready-made change. It applies right away and stays every time you visit.</p>
       {presets}
       {builtIns.length > 0 && (
         <section className="suggestions suggestions--page" aria-labelledby="built-in-label" data-testid="built-in-presets">
@@ -162,14 +162,14 @@ function WithoutKey({
   );
 }
 
-function SuggestionList({ items, onPick }: { items: string[]; onPick: (text: string) => void }) {
+/** The user's defaults, as chips: each one sends its request, like typing it in. */
+function DefaultChips({ items, onPick }: { items: string[]; onPick: (text: string) => void }) {
   return (
-    <ul>
+    <ul className="default-chips">
       {items.map((s) => (
         <li key={s}>
-          <button className="suggestion" type="button" onClick={() => onPick(s)}>
-            <span>{s}</span>
-            <ArrowRightIcon size={14} className="suggestion-arrow" />
+          <button className="default-chip" type="button" onClick={() => onPick(s)} title={s}>
+            {s}
           </button>
         </li>
       ))}
