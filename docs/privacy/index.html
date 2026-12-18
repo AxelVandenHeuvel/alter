@@ -20,21 +20,23 @@
 
     <h2>What stays in Chrome</h2>
     <p>Alter checks the current tab and page to show the right controls, apply changes, and clear previews when you navigate. Saved changes include the site, your original request, and the code or settings needed to repeat it. Chrome stores those changes, preferences, rules, estimated spending and cached update and exchange rate information in your browser profile.</p>
-    <p>Opening Alter can start a temporary copy of JSON responses the site loads. On sites you individually authorize or where you save changes, this can start at page load. This lets changes use details the site has loaded but hasn’t displayed. These copies can contain personal data and live in the page’s memory. Granting access to all sites for rules alone does not start this copying everywhere.</p>
+    <p>In the Chrome Web Store build, <b>Use site data</b> is off by default. If you turn it on in Settings, Alter can temporarily copy JSON when you open Alter and at page load on sites with saved changes. Reload open pages after changing this setting. In the original GitHub 0.3.1 release, copying can start when you open Alter or load a site you individually authorized or customized, without this switch. This lets changes use details the site has loaded but hasn’t displayed. These copies can contain personal data and live in the page’s memory. Granting access to all sites for rules alone does not start this copying everywhere.</p>
     <p>Alter compares screenshots locally to check whether a preview hid text or graphics. Those automatic screenshots stay in your browser. Images you choose to attach are different.</p>
 
     <h2>When you use Claude</h2>
     <p>Alter sends your key directly to Anthropic for verification and authentication and stores it in the extension’s IndexedDB. Your use of the API is subject to <a href="https://www.anthropic.com/legal/privacy">Anthropic’s privacy policy</a> and your account terms.</p>
-    <p>When you ask Claude to make a change, Alter sends Anthropic the information it needs to create and check that change. The following information may be included.</p>
+    <p>In the store build, you must agree to data sharing before verifying a new key. When you ask Claude to make a change, Alter sends Anthropic the information it needs to create and check that change. The following information may be included.</p>
     <ul>
       <li>Your prompt, conversation history, relevant saved changes, pasted images and selected screenshots.</li>
-      <li>The full page URL, title, page outline, layout, styles, text, and a summary of data loaded by the site.</li>
+      <li>The page address, title, outline, layout, styles, text and a summary of available site data. The store build omits credentials, query strings and fragments from the address in the page summary. The original GitHub 0.3.1 release includes the full URL.</li>
       <li>Results of Claude’s page inspections, including excerpts of loaded data, preview measurements, and script reports.</li>
     </ul>
     <p>The outline skips form values and filters email addresses and long numbers. Private information can still appear in URLs, images, page text and inspection results. Avoid AI requests on pages with information you don’t want to share.</p>
 
+    <h2>Scripts and approvals</h2>
+    <p>Claude may propose JavaScript for a change or one-time action. Review it before approving. A saved script runs again on matching pages until you disable or delete it. Scripts can read page content, including private information. Changes made to the page may be visible to the site. A one-time action can produce a download or copy text to your clipboard.</p>
     <h2>Other connections</h2>
-    <p>GitHub hosts this website and receives release checks from the extension. For currency conversions, Alter requests exchange rates from Frankfurter. These checks do not include the pages you visit. Dark mode may reload stylesheets from the site or its content providers. Like other web requests, these connections expose your IP address to the recipient.</p>
+    <p>GitHub hosts this website and receives update checks from manually installed copies. The store build uses Chrome updates. For currency conversions, Alter requests exchange rates from Frankfurter. These checks do not include the pages you visit. Dark mode may reload stylesheets from the site or its content providers. Like other web requests, these connections expose your IP address to the recipient.</p>
 
     <h2>Your controls and retention</h2>
     <p>Closing a tab or loading a new document clears its conversation and preview. Closing the panel alone keeps them available. Delete saved changes in Alter, remove your key in Settings, and manage site permissions in Chrome. Uninstalling Alter removes its extension storage. Files you downloaded remain on your device.</p>
