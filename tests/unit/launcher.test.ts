@@ -14,7 +14,7 @@ const chromeMock = {
   // The page agent answers every message with an envelope.
   tabs: { sendMessage: vi.fn(async () => ({ ok: true, value: { ok: true, pageKey: '1', state: 'open' } })) },
   scripting: { executeScript: vi.fn(async () => []) },
-  action: { setPopup: vi.fn(async () => {}), setBadgeText: vi.fn(async () => {}), setTitle: vi.fn(async () => {}) },
+  action: { openPopup: vi.fn(), setPopup: vi.fn(async () => {}), setBadgeText: vi.fn(async () => {}), setTitle: vi.fn(async () => {}) },
   storage: { local: { get: vi.fn(async (_key: unknown): Promise<Record<string, unknown>> => ({})) } },
 };
 
@@ -46,6 +46,13 @@ describe('opening Alter', () => {
     await showPanel({ id: 7, url: 'chrome://settings/' } as chrome.tabs.Tab, 'toggle');
     expect(onContextMenuClick({ menuItemId: 'other' } as chrome.contextMenus.OnClickData, { id: 7 } as chrome.tabs.Tab)).toBeNull();
     expect(chromeMock.tabs.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('leaves the toolbar clickable when Chrome withholds the tab URL', async () => {
+    await syncActionForTab(3, undefined);
+    expect(chromeMock.action.setPopup).toHaveBeenLastCalledWith({ tabId: 3, popup: '' });
+    await showPanel({ id: 3, active: true, windowId: 4 } as chrome.tabs.Tab, 'toggle');
+    expect(chromeMock.action.openPopup).toHaveBeenCalledWith({ windowId: 4 });
   });
 
   it('shows a short note from the icon on pages Alter cannot change', async () => {

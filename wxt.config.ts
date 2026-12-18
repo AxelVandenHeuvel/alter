@@ -27,10 +27,10 @@ export default defineConfig({
   }),
   manifest: {
     name: 'Alter',
-    description: 'Describe how you want a website to look, and Alter restyles it for you.',
+    description: 'Describe a change to a website, preview it on the page, and save it for every visit.',
     // userScripts.execute (previews) arrived in Chrome 135, and the "Allow User Scripts" switch in 138.
     minimum_chrome_version: '138',
-    permissions: ['activeTab', 'storage', 'unlimitedStorage', 'scripting', 'tabs', 'userScripts', 'contextMenus', 'webNavigation'],
+    permissions: ['activeTab', 'storage', 'scripting', 'userScripts', 'contextMenus', 'webNavigation'],
     optional_host_permissions: ['*://*/*'],
     // <all_urls> also stands in for activeTab, which only a real click on the toolbar icon grants.
     ...(preGranted ? { host_permissions: ['<all_urls>'] } : {}),

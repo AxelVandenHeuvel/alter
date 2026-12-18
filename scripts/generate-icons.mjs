@@ -15,7 +15,7 @@ const LOOK = {
   16: { fill: 1, gain: 2.4 },
   32: { fill: 0.96, gain: 1.6 },
   48: { fill: 0.94, gain: 1.2 },
-  128: { fill: 0.92, gain: 1 },
+  128: { fill: 0.78, gain: 1.15 },
 };
 /**
  * How much brighter than the background a pixel must be to be any pin (below is the JPEG's

@@ -11,7 +11,15 @@ import { getSettings } from './settings';
  * (activeTab), so the page agent can be loaded to host the floating panel.
  */
 export async function showPanel(tab: chrome.tabs.Tab | undefined, action: 'open' | 'toggle'): Promise<void> {
-  if (tab?.id === undefined || !isModifiable(tab.url)) return;
+  if (tab?.id === undefined) return;
+  if (!isModifiable(tab.url)) {
+    // Without tabs permission Chrome can hide the URL until the toolbar click grants activeTab.
+    if (action === 'toggle' && tab.active) {
+      await chrome.action.setPopup({ tabId: tab.id, popup: UNSUPPORTED_POPUP });
+      await chrome.action.openPopup({ windowId: tab.windowId });
+    }
+    return;
+  }
   await sendToPage(tab.id, { type: 'alter:widget', action, tabId: tab.id });
 }
 
@@ -60,7 +68,7 @@ export async function syncActionForTab(tabId: number, url: string | undefined): 
   const count = modifiable ? await activeChangeCount(hostnameOf(url)) : 0;
   try {
     await Promise.all([
-      chrome.action.setPopup({ tabId, popup: modifiable ? '' : UNSUPPORTED_POPUP }),
+      chrome.action.setPopup({ tabId, popup: !url || modifiable ? '' : UNSUPPORTED_POPUP }),
       chrome.action.setBadgeText({ tabId, text: count > 0 ? String(count) : '' }),
       chrome.action.setTitle({
         tabId,
