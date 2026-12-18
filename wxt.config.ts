@@ -6,6 +6,8 @@ import { stripDarkReaderPageScript } from './build/strip-darkreader-page-script'
 // host access too, but talk to the real model (scripts/eval).
 const isE2E = process.env.ALTER_E2E === '1';
 const isEval = process.env.ALTER_EVAL === '1';
+const isStore = process.env.ALTER_STORE === '1';
+if (isStore && (isE2E || isEval)) throw new Error('Store builds cannot use test or evaluation permissions.');
 const preGranted = isE2E || isEval;
 
 export default defineConfig({
@@ -13,10 +15,13 @@ export default defineConfig({
   outDir: isE2E ? '.output-e2e' : isEval ? '.output-eval' : '.output',
   modules: ['@wxt-dev/module-react'],
   // What people download from each GitHub release.
-  zip: { artifactTemplate: 'alter-{{version}}.zip' },
+  zip: { artifactTemplate: isStore ? 'alter-store-{{version}}.zip' : 'alter-{{version}}.zip' },
   vite: () => ({
     plugins: [stripDarkReaderPageScript()],
-    define: { 'import.meta.env.ALTER_E2E': JSON.stringify(isE2E) },
+    define: {
+        'import.meta.env.ALTER_E2E': JSON.stringify(isE2E),
+        'import.meta.env.ALTER_STORE': JSON.stringify(isStore),
+      },
     // Extension bundles load from disk, so chunk size doesn't affect load time much.
     build: { chunkSizeWarningLimit: 1500 },
   }),

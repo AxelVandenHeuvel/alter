@@ -144,24 +144,23 @@ export function SettingsView({
       <section className="settings-section">
         <h3>Privacy</h3>
         <p className="muted">
-          Alter has no account and no servers. When you ask for a change, it sends an outline of the current page straight
-          to Anthropic. Form values are never sent, and email addresses and long numbers are removed first. Screenshots you attach go to Claude as
-          they are, so select only what you mean. Scripts only run after you approve them, never on sign-in, email,
-          banking, or password manager sites, and can't reach the internet.
+          AI requests go directly to Anthropic with your conversation, the full page URL, page content, and any images
+          you attach. The page outline skips form values and filters email addresses and long numbers. URLs, page data,
+          and images can still reveal private information. Preview screenshots are checked locally.
+          {' '}<a href="https://alterextension.com/privacy/" target="_blank" rel="noreferrer">Privacy policy</a>
         </p>
         <p className="muted">
-          On sites you’ve given Alter access to one by one, it keeps a copy of the data the site itself loads, in that tab only, so changes can
-          show things the site has but doesn't display. It never makes requests of its own. Only what Claude looks up in
-          it while making a change is sent, like the page outline.
+          When you open Alter or grant individual site access, Alter can keep copies of data the site loads in that tab so changes can
+          show things the site has but doesn't display. It never makes requests of its own. Claude gets a summary and can look up excerpts in
+          it while making a change.
         </p>
         <p className="muted">
           When a change converts prices, Alter downloads the European Central Bank's exchange rates through frankfurter.dev,
           at most twice a day. That request asks only for the rates and carries nothing about your pages.
         </p>
-        <p className="muted">
-          Once a day, Alter asks GitHub whether a newer version is out. That request carries nothing about your pages
-          either.
-        </p>
+        {!import.meta.env.ALTER_STORE && (
+          <p className="muted">Daily GitHub release checks contain no information about your pages.</p>
+        )}
       </section>
 
       <VersionSection update={update} />
@@ -183,6 +182,14 @@ export function SettingsView({
 
 /** The installed version, and where to get a newer one: copies installed from GitHub don't update themselves. */
 function VersionSection({ update }: { update: string | null }) {
+  if (import.meta.env.ALTER_STORE) {
+    return (
+      <section className="settings-section version-section" data-testid="version">
+        <h3>Version {chrome.runtime.getManifest().version}</h3>
+        <p className="muted">Chrome updates Alter automatically.</p>
+      </section>
+    );
+  }
   return (
     <section className="settings-section version-section" data-testid="version">
       <div className="setting-row">

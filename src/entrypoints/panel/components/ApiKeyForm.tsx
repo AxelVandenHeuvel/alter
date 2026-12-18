@@ -1,4 +1,4 @@
-import { useState, type ClipboardEvent, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { verifyApiKey } from '../../../agent/anthropic';
 import { setApiKey } from '../../../lib/secrets';
 import type { ModelId } from '../../../lib/settings';
@@ -26,17 +26,12 @@ export function ApiKeyForm({ model, onSaved, autoFocus }: { model: ModelId; onSa
     void save(value.trim());
   };
 
-  // Pasting a whole key is the common case: check it right away, no extra click.
-  const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
-    const pasted = event.clipboardData.getData('text').trim();
-    if (!pasted.startsWith('sk-ant-') || value.trim() !== '') return;
-    event.preventDefault();
-    setValue(pasted);
-    void save(pasted);
-  };
-
   return (
     <form className="key-form" onSubmit={submit}>
+      <p className="muted">
+        Save checks your key with Anthropic. Each AI request sends your prompt, the page URL and content,
+        and any attached images to Anthropic. Page data can include private details.
+      </p>
       <div className="key-form-row">
         <input
           className="input"
@@ -44,7 +39,6 @@ export function ApiKeyForm({ model, onSaved, autoFocus }: { model: ModelId; onSa
           placeholder="sk-ant-…"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          onPaste={onPaste}
           autoFocus={autoFocus}
           autoComplete="off"
           spellCheck={false}

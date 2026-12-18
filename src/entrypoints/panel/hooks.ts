@@ -234,6 +234,7 @@ export function useAvailableUpdate(): string | null {
   const [update, setUpdate] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
+    if (import.meta.env.ALTER_STORE) return;
     void latestRelease().then((latest) => {
       if (!cancelled && latest && isNewer(latest, chrome.runtime.getManifest().version)) setUpdate(latest);
     });

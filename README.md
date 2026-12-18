@@ -140,15 +140,20 @@ Background worker: registers the page agent at document_start on hosts with save
 
 ## Privacy
 
-Alter has no account and no servers of its own.
+Read the [privacy policy](https://alterextension.com/privacy/) for details about storage, sharing, and deletion.
 
-- **To Anthropic**, only when you ask for a change: an outline of the current page (without form values, and with email addresses and long numbers removed), any screenshot you attach, and what the model looks up while making the change.
-- **Kept in your browser**: your API key, saved changes, conversations, and spending totals.
-- **Copies of site data**: on sites you've given Alter access to one by one, it keeps copies of the data the site itself loads, in that tab only, so changes can show things the site has but doesn't display.
-  Only what the model looks up in it while making a change is sent.
+- **To Anthropic**: Alter verifies your key directly with Anthropic.
+  AI requests include your conversation, the full page URL, page content, any attached images, and results from page inspections.
+  The page outline filters email addresses and long numbers and skips form values, but private information can still appear in images, URLs, and other data.
+- **Kept in your browser**: your API key, saved changes, settings, and spending totals.
+  Conversations last for the current page load.
+  Automatic screenshots used to check a preview stay local.
+- **Copies of site data**: opening Alter can start copying JSON responses in the current page.
+  On individually authorized sites and sites with saved changes, this can start at page load.
+  Claude can receive a summary and search for excerpts while working on a request.
 - **Rules**: access to every site, which rules need, only lets Alter apply your rules there; it keeps no copies of those sites' data.
 - **Exchange rates**: when a change converts prices, Alter downloads the European Central Bank's rates through [Frankfurter](https://frankfurter.dev), at most twice a day.
-- **Update check**: once a day, Alter asks GitHub for the latest release.
+- **Update check**: copies installed from GitHub check for a new release once a day.
 
 The last two requests carry nothing about your pages.
 
