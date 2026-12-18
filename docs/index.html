@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alter - The web, tailored to fit</title>
+  <meta property="og:title" content="Alter - The web, tailored to fit">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://alterextension.com/">
+  <link rel="canonical" href="https://alterextension.com/">
+  <meta property="og:description" content="Describe a change to any website, preview it, and keep it. A free, open-source Chrome extension.">
+  <meta property="og:image" content="https://alterextension.com/share.jpg">
+  <meta property="og:image:alt" content="Alter. The web, tailored to fit. Engraved tailor’s shears cutting along a dotted line.">
+  <meta name="description" content="A free, open-source Chrome extension. Describe a change, preview it on the page, and save it for your next visit.">
+  <link rel="icon" href="pin.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="demo.mjs" defer></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="./"><img src="pin.png" width="43" height="43" alt="">Alter</a>
+    <nav>
+      <a href="#demo">Demos</a>
+      <a href="https://github.com/AxelVandenHeuvel/alter">GitHub ↗</a>
+      <a class="install" href="#install">Get Alter ↓</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div class="copy">
+        <div class="label"><span class="star">✳</span> Chrome extension</div>
+        <h1>The web,<br><em>tailored</em> to fit.</h1>
+        <p>Tell Alter what you’d change about a website. Preview the result right on the page and save it for every visit.</p>
+        <div class="actions">
+          <a href="#install" class="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.7"/><circle cx="12" cy="12" r="4.6"/><path d="M12 7.4h9.6M8 14.3 3.2 6M16 14.3l-4.8 8.3"/></svg>
+            Get Alter for Chrome
+          </a>
+          <a class="watch" href="#demo">See it in action ↓</a>
+        </div>
+      </div>
+      <a class="art" href="#demo" aria-label="Watch Alter cut a sidebar from a page">
+        <svg viewBox="0 0 500 500" aria-hidden="true"><path d="M-900 490 C-470 460 -180 625 159 342"/></svg>
+        <img src="shears.png" alt="" width="500" height="500" fetchpriority="high">
+      </a>
+    </section>
+    <div class="tape" aria-hidden="true"></div>
+    <section id="demo" class="wrap split">
+      <div>
+        <div class="label">01 / The fitting room</div>
+        <h2>See it in action.</h2>
+        <div class="choices">
+          <button aria-pressed="true" data-file="hide-sidebar">Cut the sidebar <small>Ars Technica</small></button>
+          <button aria-pressed="false" data-file="hacker-news-dark">Go dark <small>Hacker News</small></button>
+          <button aria-pressed="false" data-file="download-article">Save as Markdown <small>Wikipedia</small></button>
+        </div>
+      </div>
+      <figure>
+        <video src="demo/hide-sidebar.mp4" aria-label="Cut the sidebar on Ars Technica" width="960" height="600" muted playsinline controls loop></video>
+        <figcaption>“Hide the Most Read sidebar and let the stories use the full width.”</figcaption>
+      </figure>
+    </section>
+    <section class="wrap split" id="install">
+      <div>
+        <div class="label">02 / Installation</div>
+        <h2>Get Alter.</h2>
+        <p>Free and open source for Chrome 138+. Install manually from GitHub.</p>
+        <a class="button" href="https://github.com/AxelVandenHeuvel/alter/releases/latest">Get the latest release ↗</a>
+      </div>
+      <div>
+        <ol>
+          <li>Download <code>alter-&lt;version&gt;.zip</code> from the release assets and unzip it somewhere permanent.</li>
+          <li>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b>.</li>
+          <li>Click <b>Load unpacked</b> and select the unzipped folder. Open a website and click Alter in your extensions menu.</li>
+        </ol>
+        <details open><summary>Do I need an API key?</summary>
+          <p>Try reader view, dark mode, or hiding YouTube Shorts for free without a key. To describe your own changes like the demos above, add your own Anthropic API key. Anthropic charges for usage.</p>
+        </details>
+        <details><summary>What does Alter share?</summary>
+          <p>For AI requests, Alter sends your prompt, relevant page context and any images you attach to Anthropic. Your key stays in your browser and goes only to Anthropic. <a href="https://github.com/AxelVandenHeuvel/alter#privacy">Read the privacy details ↗</a></p>
+        </details>
+        <details><summary>Can I undo a change?</summary>
+          <p>Discard a preview or turn off a saved change in Alter. Scripts need your approval and Chrome’s Allow User Scripts setting. One-time actions like downloads can’t be undone by Alter.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="#">Alter ↑</a><a href="https://github.com/AxelVandenHeuvel/alter">Source on GitHub ↗</a></footer>
+</body>
+</html>
