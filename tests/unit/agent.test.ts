@@ -186,6 +186,16 @@ describe('AlterAgent', () => {
     expect(result.kind === 'tool_results' && result.results[0]!.content).toMatch(/^<page_data>\nNo data captured on this page yet\./);
   });
 
+  it('omits credentials, queries and fragments from the URL sent to Claude', async () => {
+    const { provider, inputs } = scripted([{ text: 'Done.', toolCalls: [], stopReason: 'end_turn' }]);
+    const page = { ...fakePage(), summary: async () => ({
+      ...summary, url: 'https://secret:secret@example.com/read?q=secret#secret',
+    }) };
+    await new AlterAgent(provider, page).run('read', { signal: new AbortController().signal, onEvent: () => {} });
+    expect(JSON.stringify(inputs)).toContain('https://example.com/read');
+    expect(JSON.stringify(inputs)).not.toContain('secret');
+  });
+
   it('only re-sends page context when the URL changes, and saved changes when they change', async () => {
     const { provider, inputs } = scripted([
       { text: 'One.', toolCalls: [], stopReason: 'end_turn' },

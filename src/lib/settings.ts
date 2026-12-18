@@ -61,6 +61,7 @@ export interface Settings {
   monthlyLimit: number | null;
   /** Global kill switch: when true, no saved patch renders on any site. */
   paused: boolean;
+  captureSiteData: boolean;
   look: Look;
   /** Requests the user makes on many sites, offered in one click on every site. */
   defaults: string[];
@@ -72,6 +73,7 @@ export const DEFAULT_SETTINGS: Settings = {
   model: 'claude-haiku-5-5',
   monthlyLimit: null,
   paused: false,
+  captureSiteData: false,
   look: 'plain',
   defaults: STARTER_DEFAULTS,
   rules: STARTER_RULES,
@@ -92,7 +94,7 @@ export async function getSettings(): Promise<Settings> {
     Array.isArray(stored.defaults) && stored.defaults.every((d) => typeof d === 'string')
       ? cleanDefaults(stored.defaults)
       : DEFAULT_SETTINGS.defaults;
-  return { model, monthlyLimit, paused, look, defaults, rules: cleanRuleSettings(stored.rules) };
+  return { captureSiteData: stored.captureSiteData === true, model, monthlyLimit, paused, look, defaults, rules: cleanRuleSettings(stored.rules) };
 }
 
 export async function updateSettings(changes: Partial<Settings>): Promise<Settings> {

@@ -144,15 +144,20 @@ export function SettingsView({
       <section className="settings-section">
         <h3>Privacy</h3>
         <p className="muted">
-          AI requests go directly to Anthropic with your conversation, the full page URL, page content, and any images
+          AI requests go directly to Anthropic with your conversation, the page origin and path, page content, and any images
           you attach. The page outline skips form values and filters email addresses and long numbers. URLs, page data,
           and images can still reveal private information. Preview screenshots are checked locally.
           {' '}<a href="https://alterextension.com/privacy/" target="_blank" rel="noreferrer">Privacy policy</a>
         </p>
+        <div className="setting-row">
+          <strong>Use site data</strong>
+          <Toggle checked={settings.captureSiteData} label="Use site data"
+            onChange={(captureSiteData) => void updateSettings({ captureSiteData })} />
+        </div>
         <p className="muted">
-          When you open Alter or grant individual site access, Alter can keep copies of data the site loads in that tab so changes can
-          show things the site has but doesn't display. It never makes requests of its own. Claude gets a summary and can look up excerpts in
-          it while making a change.
+          Let changes use details a site loads but doesn’t display. Alter copies JSON in the tab when you open Alter
+          and on sites with saved changes. This can include private data. AI requests can send
+          summaries and excerpts to Anthropic. Reload open tabs after changing this setting to reset capture.
         </p>
         <p className="muted">
           When a change converts prices, Alter downloads the European Central Bank's exchange rates through frankfurter.dev,

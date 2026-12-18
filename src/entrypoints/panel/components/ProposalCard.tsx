@@ -171,7 +171,8 @@ export function ProposalCard({
           </ul>
           <p className="script-sandbox">
             <ShieldIcon size={12} />
-            It can't access the internet, your passwords, or cookies.
+            AI-generated script for {hostname}. Review the code before running it.
+            {kind === 'change' && ' If saved, it runs again on this site.'}
           </p>
         </div>
       )}

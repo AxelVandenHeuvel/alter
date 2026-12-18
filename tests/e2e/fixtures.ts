@@ -366,11 +366,6 @@ export const test = base.extend<Fixtures>({
   site: async ({ context, serviceWorker, hasKey }, use) => {
     // Saved before any panel opens, docked or floating.
     if (hasKey) await saveApiKey(serviceWorker, 'sk-ant-e2e-test-key');
-    // Pages load once Alter has finished installing, as they would for someone who just added it:
-    // before that, nothing keeps copies of the data sites load.
-    await test.expect
-      .poll(() => serviceWorker.evaluate(async () => (await chrome.scripting.getRegisteredContentScripts({ ids: ['alter-page-data'] })).length))
-      .toBe(1);
     const page = await context.newPage();
     await page.goto(SITE);
     await use(page);

@@ -116,6 +116,8 @@ test.describe('without a key', () => {
   test('adding a key brings the message box', async ({ openPanel }) => {
     const panel = await openPanel();
     await panel.getByLabel('Anthropic API key').fill('sk-ant-a-real-looking-key');
+    await expect(panel.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await panel.getByRole('checkbox', { name: /I agree to share/ }).check();
     await panel.getByRole('button', { name: 'Save' }).click();
     await expect(panel.getByLabel('Describe a change')).toBeVisible();
     await expect(panel.getByTestId('key-card')).toHaveCount(0);

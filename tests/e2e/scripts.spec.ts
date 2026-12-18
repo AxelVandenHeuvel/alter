@@ -9,7 +9,8 @@ test('a script waits for approval, runs, persists, and stops when turned off', a
   const card = panel.getByTestId('proposal-card');
   await expect(card).toContainText('Needs your OK');
   await expect(card).toContainText('Adds elements to the page');
-  await expect(card).toContainText("It can't access the internet");
+  await expect(card).toContainText('AI-generated script for alter.test');
+  await expect(card.getByRole('button', { name: 'Copy script' })).toBeVisible();
   // Nothing runs before approval.
   await expect(addedButton(site)).toHaveCount(0);
 

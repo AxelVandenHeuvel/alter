@@ -16,6 +16,14 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   // What people download from each GitHub release.
   zip: { artifactTemplate: isStore ? 'alter-store-{{version}}.zip' : 'alter-{{version}}.zip' },
+  hooks: {
+    'vite:build:extendConfig'(entrypoints, config) {
+      // WXT runs separate builds for the panel, worker and content scripts.
+      const group = entrypoints.map((entry) => entry.name).sort().join('-');
+      config.build ??= {};
+      config.build.license = { fileName: `licenses/${group}.md` };
+    },
+  },
   vite: () => ({
     plugins: [stripDarkReaderPageScript()],
     define: {

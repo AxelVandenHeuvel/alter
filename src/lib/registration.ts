@@ -34,21 +34,15 @@ export async function syncRegistration(): Promise<string[]> {
       ? { id: SCRIPT_ID, matches, js: [PAGE_AGENT_FILE], runAt: 'document_start', allFrames: false, persistAcrossSessions: true }
       : null,
   );
-  await syncPageDataRegistration(granted);
+  if ((await getSettings()).captureSiteData) await syncPageDataRegistration(granted);
+  else await putContentScript(PAGE_DATA_ID, null);
   return granted;
 }
 
-/**
- * Keep copies of the data sites load from the very start of each page load, on every
- * site the user gave Alter access to, so change scripts (and Alter, while making them) can use it.
- * Access to every site, which rules need, doesn't count: rules don't use the data, so it isn't kept
- * everywhere because of them; only on sites granted one by one, and sites with saved changes.
- */
+// Automatic capture requires both consent and a saved change. A bare host grant
+// must not keep collecting after the last change is deleted.
 async function syncPageDataRegistration(patched: string[]): Promise<void> {
-  const { origins = [] } = await chrome.permissions.getAll();
-  const granted = origins.filter((origin) => origin !== ALL_SITES && (/^(\*|https?):\/\//.test(origin) || origin === '<all_urls>'));
-  // <all_urls> (test and eval builds grant it up front) already covers every site.
-  const matches = granted.includes('<all_urls>') ? ['<all_urls>'] : [...new Set([...granted, ...patched.map(originPattern)])];
+  const matches = patched.map(originPattern);
   await putContentScript(
     PAGE_DATA_ID,
     matches.length > 0 ? { id: PAGE_DATA_ID, matches, js: [PAGE_DATA_FILE], runAt: 'document_start', world: 'MAIN', allFrames: false, persistAcrossSessions: true } : null,

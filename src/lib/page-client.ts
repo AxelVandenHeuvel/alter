@@ -1,3 +1,4 @@
+import { getSettings } from './settings';
 import type { Envelope, PageRequest, PageResponse } from './messages';
 
 /** The page agent's built file (from src/entrypoints/page.content.ts). */
@@ -24,7 +25,9 @@ export async function ensurePageAgent(tabId: number): Promise<void> {
   }
   try {
     // Start keeping the site's data now, if it wasn't registered before the page loaded; it ignores a second copy.
-    await chrome.scripting.executeScript({ target: { tabId }, files: [PAGE_DATA_FILE], world: 'MAIN', injectImmediately: true });
+    if ((await getSettings()).captureSiteData) {
+      await chrome.scripting.executeScript({ target: { tabId }, files: [PAGE_DATA_FILE], world: 'MAIN', injectImmediately: true });
+    }
     await chrome.scripting.executeScript({ target: { tabId }, files: [PAGE_AGENT_FILE] });
   } catch (error) {
     throw new PageUnavailableError(

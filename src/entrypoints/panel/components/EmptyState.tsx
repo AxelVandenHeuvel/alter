@@ -150,8 +150,7 @@ function WithoutKey({
           Describe your own changes
         </p>
         <p>
-          Add an Anthropic key to ask for anything. No account and no servers: Alter talks to Claude straight from this
-          browser.{' '}
+          Use your own Anthropic key for custom changes.{' '}
           <a href={CONSOLE_KEYS_URL} target="_blank" rel="noreferrer">
             Create a key <ExternalIcon size={11} />
           </a>

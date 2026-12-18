@@ -40,7 +40,7 @@ export function Thread({
       hostname={conversation.hostname}
       scriptsAvailable={scriptsAvailable}
       health={record.id === conversation.previewId ? previewHealth : null}
-      view={views[record.id] ?? CARD_CLOSED}
+      view={views[record.id] ?? (record.state === 'review' ? { expanded: true, code: 'js' } : CARD_CLOSED)}
       onViewChange={(view) => setViews((current) => ({ ...current, [record.id]: view }))}
       onSave={() => onSave(record.id)}
       onDiscard={() => onDiscard(record.id)}

@@ -119,7 +119,7 @@ export function actionReport(report: ScriptReport): string {
 }
 
 const NOTHING_CAPTURED =
-  'Alter only sees data the site loads while it is watching: from the start of each page load on sites the user has given Alter access to, and otherwise from when Alter opened. Ask the user to scroll or open more of the page so the site loads more, then look again.';
+  'Alter only sees data the site loads while it is watching: with Use site data enabled, from the start of each page load on sites with saved changes or when Alter starts watching. Ask the user to scroll or open more of the page so the site loads more, then look again.';
 
 /** One line on what data the site has loaded, for the page summary. */
 export function describePageData(summary: PageDataSummary | null): string {

@@ -107,7 +107,7 @@ function passwordFieldInUse(doc: Document): boolean {
   );
 }
 
-export function pageSummary(doc: Document, alter: PageSummary['alter']): PageSummary {
+export function pageSummary(doc: Document, alter: PageSummary['alter'], captureSiteData = false): PageSummary {
   const win = doc.defaultView!;
   const rootStyle = win.getComputedStyle(doc.documentElement);
   const bodyStyle = doc.body ? win.getComputedStyle(doc.body) : rootStyle;
@@ -133,7 +133,7 @@ export function pageSummary(doc: Document, alter: PageSummary['alter']): PageSum
     frameworkHints: frameworkHints(doc),
     elementCount: doc.getElementsByTagName('*').length,
     passwordFieldInUse: passwordFieldInUse(doc),
-    pageData: ((list) => (list ? summarizePageData(list) : null))(listPageData(doc)),
+    pageData: ((list) => (list ? summarizePageData(list) : null))(captureSiteData ? listPageData(doc) : null),
     focusAvailability: focusAvailability(doc),
     alter,
   };

@@ -2128,3 +2128,16 @@ kbd {
     transition: none !important;
   }
 }
+
+.ai-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0;
+  cursor: pointer;
+}
+
+.ai-consent input {
+  flex: none;
+  margin: 2px 0;
+}

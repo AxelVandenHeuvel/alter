@@ -27,6 +27,8 @@ test('scripts report how many elements they handled', async ({ panel }) => {
   await ask(panel, 'add button');
   await panel.getByRole('button', { name: 'Run preview' }).click();
   const card = panel.getByTestId('proposal-card');
+  // Wait for the expanded approval card to become a preview before opening its details.
+  await expect(card).toContainText('Previewing');
   await openDetails(card);
   await expect(card.getByTestId('health-notes')).toHaveText('Latest note: added the button');
 

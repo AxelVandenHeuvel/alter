@@ -5,7 +5,7 @@ import { Widget } from '../content/widget';
 import { computedStyles, pageSummary, queryElements } from '../content/inspect';
 import { takeSnapshot } from '../content/snapshot';
 import { compare, graphicPairs, measure, type Measurement } from '../content/visual-check';
-import { readPageData, searchPageData } from '../content/page-data';
+import { readPageData, searchPageData, STOP_CAPTURE_EVENT } from '../content/page-data';
 import { isPageRequest, type Envelope, type PageRequest, type PageResponses } from '../lib/messages';
 import { getPatches, normalizePatch, storageKey, type Patch } from '../lib/patches';
 import { getSettings, SETTINGS_KEY } from '../lib/settings';
@@ -38,6 +38,7 @@ export default defineContentScript({
 
     void Promise.all([getPatches(hostname), getSettings()]).then(([patches, settings]) => {
       if (ctx.isInvalid) return;
+      if (!settings.captureSiteData) document.dispatchEvent(new Event(STOP_CAPTURE_EVENT));
       applier.setPaused(settings.paused);
       applier.setSaved(patches);
       rules.set(settings.rules);
@@ -51,6 +52,7 @@ export default defineContentScript({
         // Read back through getSettings, which fills in and checks what's stored.
         void getSettings().then((settings) => {
           if (ctx.isInvalid) return;
+          if (!settings.captureSiteData) document.dispatchEvent(new Event(STOP_CAPTURE_EVENT));
           applier.setPaused(settings.paused);
           rules.set(settings.rules);
         });
@@ -67,7 +69,7 @@ export default defineContentScript({
         case 'alter:ping':
           return { ok: true, pageKey: String(performance.timeOrigin) };
         case 'alter:summary':
-          return pageSummary(document, applier.state);
+          return pageSummary(document, applier.state, (await getSettings()).captureSiteData);
         case 'alter:snapshot':
           return takeSnapshot(document, { focusTerms: request.focusTerms, maxChars: request.maxChars });
         case 'alter:query':
@@ -75,6 +77,7 @@ export default defineContentScript({
         case 'alter:styles':
           return computedStyles(document, request.selector, request.properties);
         case 'alter:pageData':
+          if (!(await getSettings()).captureSiteData) throw new Error('Site data is off in Settings. Ask before enabling it.');
           return searchPageData(readPageData(document), request.query);
         case 'alter:preview':
           if (!applier.state.previewActive) beforePreview = measure(document);

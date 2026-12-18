@@ -26,9 +26,16 @@ Turn saved changes off or delete them whenever you like.
 
 Alter changes the page in your browser only.
 It asks for site access to apply saved changes and for all-site access if you turn on cross-site rules.
-Changes that need JavaScript require your approval and Chrome’s Allow User Scripts setting.
+Claude can generate JavaScript for changes or one-time actions.
+Review the code before you approve it.
+Scripts require Chrome’s Allow User Scripts setting.
+Saved scripts run again on that site until you disable or remove them.
 
-AI requests go directly to Anthropic and can include the full page URL, page content, conversation, and images you attach.
+AI requests go directly to Anthropic and can include the page origin and path, page text and layout, conversation, saved changes, script reports and images you attach.
+The optional Use site data setting lets changes use information the site loads but doesn’t display.
+It keeps temporary copies of JSON in the tab when you open Alter or load a site with saved changes.
+If enabled, Claude can receive summaries and excerpts of that data when making a change.
+Automatic preview screenshots are checked locally.
 Avoid using AI on pages with information you don’t want to share.
 Your API key is stored in this browser and sent only to Anthropic.
 

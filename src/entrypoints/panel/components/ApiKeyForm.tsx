@@ -4,11 +4,12 @@ import { setApiKey } from '../../../lib/secrets';
 import type { ModelId } from '../../../lib/settings';
 
 export function ApiKeyForm({ model, onSaved, autoFocus }: { model: ModelId; onSaved: () => void; autoFocus?: boolean }) {
+  const [consent, setConsent] = useState(false);
   const [value, setValue] = useState('');
   const [state, setState] = useState<{ kind: 'idle' | 'checking' } | { kind: 'error'; message: string }>({ kind: 'idle' });
 
   const save = async (key: string) => {
-    if (!key || state.kind === 'checking') return;
+    if (!consent || !key || state.kind === 'checking') return;
     setState({ kind: 'checking' });
     try {
       await verifyApiKey(key, model);
@@ -29,9 +30,14 @@ export function ApiKeyForm({ model, onSaved, autoFocus }: { model: ModelId; onSa
   return (
     <form className="key-form" onSubmit={submit}>
       <p className="muted">
-        Save checks your key with Anthropic. Each AI request sends your prompt, the page URL and content,
-        and any attached images to Anthropic. Page data can include private details.
+        Alter stores your key in Chrome and checks it with Anthropic. To make changes, AI requests send your
+        conversation, page address and content, relevant saved changes and attached images to Anthropic.
+        This may reveal private details. Anthropic charges for usage.
       </p>
+      <label className="ai-consent">
+        <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+        I agree to share this data with Anthropic.
+      </label>
       <div className="key-form-row">
         <input
           className="input"
@@ -44,7 +50,7 @@ export function ApiKeyForm({ model, onSaved, autoFocus }: { model: ModelId; onSa
           spellCheck={false}
           aria-label="Anthropic API key"
         />
-        <button className="button primary" type="submit" disabled={!value.trim() || state.kind === 'checking'}>
+        <button className="button primary" type="submit" disabled={!consent || !value.trim() || state.kind === 'checking'}>
           {state.kind === 'checking' ? 'Checking…' : 'Save'}
         </button>
       </div>

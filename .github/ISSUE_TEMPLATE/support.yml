@@ -1,0 +1,29 @@
+name: Alter support
+description: Report a problem or ask for help with Alter
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public.
+        Never include API keys, private URLs, page content, personal information or unredacted screenshots.
+        For a security issue, use the developer contact in the Chrome Web Store once listed.
+  - type: input
+    id: versions
+    attributes:
+      label: Alter version, Chrome version and operating system
+      description: Find the Alter version in Settings.
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation
+      options:
+        - GitHub release
+        - Chrome Web Store
+        - Local build
+  - type: textarea
+    id: issue
+    attributes:
+      label: What happened and what did you expect?
+      description: Include steps using a public example if possible.
+    validations:
+      required: true

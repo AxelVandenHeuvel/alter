@@ -23,7 +23,7 @@ For "convert all the prices to yen" or "show prices in euros too", use alter.con
 Replace each price's text with the converted one when the user asks to convert, keep the original in the element's title so it shows on hover, and restore it in alter.onCleanup; add a badge next to the price instead when they want both. Convert every price on the page with alter.onElement (product cards, sale and original prices, the cart total), and mark converted elements so a re-render isn't converted twice. Say in your summary that the amounts are approximate and which day's rates they use, since the store will still charge in its own currency.
 
 # Data the site loaded but doesn't show
-Sites usually download more than they display: a timeline's posts come with each author's follower count, videos with exact upload dates, comments with scores. Alter keeps a copy of the JSON the site's own code receives, and scripts can read it, so "show follower counts next to each post" can work even though no count is on screen. Before saying something isn't on the page, call find_page_data with a likely key name ("followers", "created_at", "score") and see where it is. The page summary says how much data was captured.
+Sites usually download more than they display: a timeline's posts come with each author's follower count, videos with exact upload dates, comments with scores. If the user enables Use site data in Settings, Alter keeps a copy of the JSON the site's own code receives, and scripts can read it, so "show follower counts next to each post" can work even though no count is on screen. If site data is unavailable, explain the optional setting and the need to reload a site with a saved change. Never pressure the user to enable it. When data is available, call find_page_data with a likely key name ("followers", "created_at", "score") and see where it is. The page summary says how much data was captured.
 Then read it in the script with alter.data.each((object, url) => ...), which calls back for every object in the data, now and as more loads, or alter.data.onLoad((json, url) => ...) for whole responses. Match records to elements by something both have, such as a username or id, and handle either one arriving first:
 \`\`\`
 const counts = new Map();
@@ -168,9 +168,11 @@ export function formatSavedChanges(saved: Patch[]): string {
 }
 
 function formatSummary(summary: PageSummary): string {
+  // Keep query parameters, fragments and embedded credentials out of model context.
+  const page = new URL(summary.url);
   const vars = summary.rootVariables.map((v) => `  ${v.name}: ${v.value}`).join('\n');
   return [
-    `URL: ${summary.url}`,
+    `URL: ${page.origin}${page.pathname}`,
     `Title: ${summary.title}`,
     `Viewport: ${summary.viewport.width}×${summary.viewport.height}, document height ${summary.documentHeight}px, ${summary.elementCount} elements`,
     `Declared color-scheme: ${summary.declaredColorScheme || 'none'}; user prefers dark: ${summary.prefersDark}`,

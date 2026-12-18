@@ -25,8 +25,6 @@ test('previews, saves, persists across reloads, toggles, and deletes a change', 
     serviceWorker.evaluate(async () => Object.fromEntries((await chrome.scripting.getRegisteredContentScripts()).map((s) => [s.id, s.matches])));
   await expect.poll(registered).toEqual({
     'alter-saved-patches': ['*://alter.test/*'],
-    // The site's data is kept from the start of each load wherever Alter has access (everywhere in test builds).
-    'alter-page-data': ['<all_urls>'],
   });
   await site.reload();
   await expect.poll(() => promoDisplay(site)).toBe('none');
@@ -40,8 +38,7 @@ test('previews, saves, persists across reloads, toggles, and deletes a change', 
   await panel.getByRole('button', { name: 'Delete' }).click();
   await expect(panel.getByTestId('saved-row')).toHaveCount(0);
   await expect.poll(() => promoDisplay(site)).toBe('block');
-  // Nothing runs early on the site anymore, apart from keeping its data (which follows site access, not saved changes).
-  await expect.poll(registered).toEqual({ 'alter-page-data': ['<all_urls>'] });
+  await expect.poll(registered).toEqual({});
 });
 
 test('a preview shows its title and decisions, with the details collapsed until asked for', async ({ panel }) => {

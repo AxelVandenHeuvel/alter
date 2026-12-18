@@ -31,6 +31,7 @@ The ready-made changes work as they are; to describe your own, you also need an 
    Keep the folder: Chrome runs Alter from it.
 4. On any website, click the Alter icon (pin it from the puzzle-piece menu), choose **Alter** from the right-click menu, or press ⌘⇧Y (Ctrl+Shift+Y).
 5. To describe changes of your own, create a key at https://console.anthropic.com/settings/keys and paste it into Alter.
+   Review the disclosure, check the agreement box and select **Save**.
    It stays in your browser and goes only to Anthropic.
 6. Optional, for changes that need a script: on Alter's details page in `chrome://extensions`, turn on **Allow User Scripts**.
    Alter walks you through this the first time a change needs one.
@@ -100,7 +101,7 @@ Background worker: registers the page agent at document_start on hosts with save
 - **Design rules**: the system prompt (`src/agent/prompt.ts`, "Making changes look good") tells Claude to start from the site's own fonts, colors, and design tokens, and to meet a short list of quality rules: readable contrast, comfortable type, one spacing scale, a coherent palette, working hover and focus states, no layout breakage, and restraint.
   Fixes blend in, added elements match the site, and a new look the user asks for is applied as one coherent design.
   The rules are part of the cached prompt, so they add no noticeable time.
-- **Data the site loaded** (`src/content/page-data.ts`): sites download more than they show (a post's author comes with their follower count), so a small script Alter ships runs in the page's main world from document start, on sites Alter has access to, and keeps copies of the JSON responses the site receives through `fetch` and `XMLHttpRequest`, plus JSON embedded in the page.
+- **Data the site loaded** (`src/content/page-data.ts`): sites download more than they show (a post's author comes with their follower count), so a small script Alter ships runs in the page's main world from document start, on sites with saved changes when you opt into **Use site data**, and keeps copies of the JSON responses the site receives through `fetch` and `XMLHttpRequest`, plus JSON embedded in the page.
   It only reads responses; it never makes a request, and it skips sensitive sites.
   Copies reach Alter's isolated worlds as DOM events, where change scripts read them with `alter.data.each` and `alter.data.onLoad`, and the model searches them with the `find_page_data` tool.
   The site can see and fake those events, which only changes what a script displays.
@@ -143,13 +144,14 @@ Background worker: registers the page agent at document_start on hosts with save
 Read the [privacy policy](https://alterextension.com/privacy/) for details about storage, sharing, and deletion.
 
 - **To Anthropic**: Alter verifies your key directly with Anthropic.
-  AI requests include your conversation, the full page URL, page content, any attached images, and results from page inspections.
+  AI requests include your conversation, the page origin and path, page content, any attached images, and results from page inspections.
   The page outline filters email addresses and long numbers and skips form values, but private information can still appear in images, URLs, and other data.
 - **Kept in your browser**: your API key, saved changes, settings, and spending totals.
   Conversations last for the current page load.
   Automatic screenshots used to check a preview stay local.
-- **Copies of site data**: opening Alter can start copying JSON responses in the current page.
-  On individually authorized sites and sites with saved changes, this can start at page load.
+- **Copies of site data**: off by default.
+  Turn on **Use site data** in Settings to allow temporary copies of JSON when opening Alter and from page load on sites with saved changes.
+  Reload existing pages after changing this setting.
   Claude can receive a summary and search for excerpts while working on a request.
 - **Rules**: access to every site, which rules need, only lets Alter apply your rules there; it keeps no copies of those sites' data.
 - **Exchange rates**: when a change converts prices, Alter downloads the European Central Bank's rates through [Frankfurter](https://frankfurter.dev), at most twice a day.

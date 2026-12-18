@@ -21,6 +21,7 @@ export const REPLAY_EVENT = 'alter:page-data-replay';
 export const LIST_REQUEST_EVENT = 'alter:page-data-list-request';
 export const LIST_EVENT = 'alter:page-data-list';
 
+export const STOP_CAPTURE_EVENT = 'alter:stop-capture';
 const INSTALLED = Symbol.for('alter.pageData');
 /** Bigger responses are rarely what a change needs, and copying them would slow the page. */
 const MAX_BODY_CHARS = 4_000_000;
@@ -45,11 +46,16 @@ export function installCapture(win: Window & typeof globalThis): void {
 
   const doc = win.document;
   const entries: DataEntry[] = [];
+  let active = true;
+  doc.addEventListener(STOP_CAPTURE_EVENT, () => {
+    active = false;
+    entries.length = 0;
+  }, { once: true });
   let total = 0;
   let nextId = 1;
   const publish = (entry: DataEntry) => doc.dispatchEvent(new win.CustomEvent(DATA_EVENT, { detail: JSON.stringify(entry) }));
   const keep = (url: string, body: string) => {
-    if (body.length > MAX_BODY_CHARS || !looksLikeJson(body)) return;
+    if (!active || body.length > MAX_BODY_CHARS || !looksLikeJson(body)) return;
     const entry = { id: nextId++, url, body };
     entries.push(entry);
     total += body.length;
@@ -70,7 +76,7 @@ export function installCapture(win: Window & typeof globalThis): void {
       // isn't a Response. Whatever it gives back goes to the page untouched, and the copy never throws.
       Promise.resolve(pending)
         .then((response: unknown) => {
-          if (!(response instanceof win.Response) || !isJsonType(response.headers.get('content-type'))) return;
+          if (!active || !(response instanceof win.Response) || !isJsonType(response.headers.get('content-type'))) return;
           return response
             .clone()
             .text()
@@ -85,7 +91,9 @@ export function installCapture(win: Window & typeof globalThis): void {
   if (xhr) {
     const send = xhr.send;
     xhr.send = function (this: XMLHttpRequest, ...args: Parameters<typeof send>) {
+      if (!active) return send.apply(this, args);
       this.addEventListener('load', () => {
+        if (!active) return;
         try {
           if (!isJsonType(this.getResponseHeader('content-type'))) return;
           if (this.responseType === '' || this.responseType === 'text') keep(this.responseURL, this.responseText);

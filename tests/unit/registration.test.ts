@@ -35,18 +35,30 @@ beforeEach(() => {
 });
 
 describe('syncRegistration', () => {
-  it('starts the page agent on sites with saved changes, and keeps site data where access was given', async () => {
+  it('requires explicit opt-in and unregisters response capture on opt-out', async () => {
+    await syncRegistration();
+    expect(matchesOf('alter-page-data')).toBeNull();
+    store[SETTINGS_KEY] = { captureSiteData: true };
+    await syncRegistration();
+    expect(matchesOf('alter-page-data')).not.toBeNull();
+    store[SETTINGS_KEY] = { captureSiteData: false };
+    await syncRegistration();
+    expect(matchesOf('alter-page-data')).toBeNull();
+  });
+
+  it('starts the page agent on sites with saved changes, and excludes sites with only a host grant', async () => {
+    store[SETTINGS_KEY] = { captureSiteData: true };
     await syncRegistration();
     expect(matchesOf('alter-saved-patches')).toEqual(['*://b.test/*']);
-    expect(matchesOf('alter-page-data')).toEqual(['*://a.test/*', '*://b.test/*']);
+    expect(matchesOf('alter-page-data')).toEqual(['*://b.test/*']);
   });
 
   it('starts the page agent on every site while a rule is on and Alter may, but keeps no more site data for it', async () => {
-    store[SETTINGS_KEY] = { rules: [{ kind: 'every-page', action: 'dark-mode', enabled: true, except: [] }] };
+    store[SETTINGS_KEY] = { captureSiteData: true, rules: [{ kind: 'every-page', action: 'dark-mode', enabled: true, except: [] }] };
     origins = ['*://*/*', '*://a.test/*'];
     await syncRegistration();
     expect(matchesOf('alter-saved-patches')).toEqual(['*://*/*']);
-    expect(matchesOf('alter-page-data')).toEqual(['*://a.test/*', '*://b.test/*']);
+    expect(matchesOf('alter-page-data')).toEqual(['*://b.test/*']);
   });
 
   it('doesn’t go everywhere for a rule without access to every site', async () => {
