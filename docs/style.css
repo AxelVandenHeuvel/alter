@@ -73,3 +73,8 @@ summary { cursor:pointer; font-weight:bold }
 @media(prefers-reduced-motion:reduce) {
   .art:hover img { transform:none }
 }
+.policy { max-width:720px; padding:64px 0 80px; line-height:1.65 }
+.policy h1 { font-size:clamp(44px,11vw,90px) }
+.policy h2 { font-size:clamp(30px,6vw,42px); line-height:1.1; margin:42px 0 16px; letter-spacing:-.04em }
+.policy a { text-decoration:underline; text-underline-offset:3px; color:#a32716 }
+.policy li { padding:4px 0 }
