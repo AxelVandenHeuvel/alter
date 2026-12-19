@@ -318,6 +318,7 @@ class ConversationStore {
     text: string,
     createProvider: () => Promise<ModelProvider>,
     attachments: Attachment[] = [],
+    confirmedPrivateUrl?: string,
   ): Promise<void> {
     const conversation = this.ensure(tabId, hostname);
     const key = conversation.key;
@@ -353,10 +354,16 @@ class ConversationStore {
         signal: run.abort.signal,
         screenshots,
         // Requests to Anthropic stop once this month's spending reaches the user's limit.
-        beforeTurn: async () => {
+        confirmedPrivateUrl,
+        beforeTurn: async (url) => {
           const [spend, settings] = await Promise.all([getSpend(), getSettings()]);
           const problem = limitProblem(spend, settings.monthlyLimit);
           if (problem) throw new Error(problem);
+          // Recheck after asynchronous inspections, previews and approval dialogs, before every network turn.
+          const live = await askPageIfPresent(tabId, { type: 'alter:aiContext' });
+          if (!live || live.pageKey !== pageKey || live.url !== url || new URL(url).hostname !== hostname || live.passwordFieldInUse) {
+            throw new Error('AI stopped because the page changed, became unavailable or showed a password field.');
+          }
         },
         onEvent: (event) => {
           if (event.type === 'status') this.update(key, () => ({ status: event.text }), true);

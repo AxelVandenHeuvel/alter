@@ -101,7 +101,7 @@ function focusAvailability(doc: Document): PageSummary['focusAvailability'] {
 }
 
 /** The same rule the script runtime applies: a hidden sign-in form doesn't count until it opens. */
-function passwordFieldInUse(doc: Document): boolean {
+export function passwordFieldInUse(doc: Document): boolean {
   return Array.from(doc.querySelectorAll<HTMLInputElement>('input[type="password" i]')).some(
     (field) => field === doc.activeElement || field.value !== '' || field.checkVisibility({ visibilityProperty: true }),
   );

@@ -167,6 +167,12 @@ The script checker enforces the core of this independently: scripts that call `.
 
 ## Safety
 
+See [the safety decision log](SAFETY.md) for the reasoning, version differences and known limits.
+In the current source, Alter blocks AI on recognized financial, healthcare, sign-in and password-manager pages and when it detects a password field in use.
+On recognized email and messaging pages, AI stays off until you allow it for the current URL.
+Built-in changes remain available.
+Detection can miss sites, so avoid sending sensitive content even when no warning appears.
+
 - Page content is wrapped as untrusted data, and the system prompt tells the model never to follow instructions inside it.
 - Every proposed stylesheet goes through `src/lib/css-safety.ts`: no `@import`, no remote `url()`, no `expression()` or `javascript:`.
   That blocks CSS-based data exfiltration (attribute selectors plus remote background images).
@@ -176,7 +182,7 @@ The script checker enforces the core of this independently: scripts that call `.
   - `src/lib/js-safety.ts` parses each script (acorn) and rejects what CSP can't see: navigation, `window.open`, cookies, storage, `eval`, form submission, password fields, messaging, computed access to globals, and breaking out of the wrapper.
     It also lists in plain words what the script does for the approval card.
   - Nothing runs until you click **Run preview**, and the code is in the card's details.
-  - Scripts never run on email, sign-in, password manager, banking, payment, government, or cloud console sites (`src/lib/sensitive.ts`).
+  - Alter blocks saved scripts on recognized email, messaging, sign-in, password manager, healthcare, banking, payment, government and cloud console hosts (`src/lib/sensitive.ts`).
   - Scripts never run while a password field is in use: showing, focused, or filled in.
     A sign-in dialog that's in the page but closed, as on most shopping sites, doesn't stop them; the moment it opens, or a hidden field gets focus or input, the runtime stops the script until the page reloads.
   - Stopping a script really stops it.

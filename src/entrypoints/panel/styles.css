@@ -2141,3 +2141,36 @@ kbd {
   flex: none;
   margin: 2px 0;
 }
+
+.privacy-alert {
+  margin: 14px 14px 0;
+  padding: 14px;
+  border: 1px solid #d97c37;
+  border-left-width: 5px;
+  border-radius: 10px;
+  color: #70240c;
+  background: #fff1dc;
+  font: 14px/1.45 var(--font);
+}
+
+.privacy-alert + .empty {
+  margin-top: 0;
+}
+
+.privacy-alert strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 16px;
+}
+
+.privacy-alert p {
+  margin: 7px 0 0;
+}
+
+.privacy-alert .button {
+  margin-top: 12px;
+  color: #70240c;
+  background: white;
+  border-color: #c27343;
+}

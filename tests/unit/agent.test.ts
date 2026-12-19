@@ -286,22 +286,55 @@ describe('AlterAgent', () => {
     expect(result.kind === 'tool_results' && result.results[0]!.content).toMatch(/Script rejected[\s\S]*fetch/);
   });
 
-  it('refuses scripts on sensitive sites and pages with password fields', async () => {
+  it('blocks AI before taking a snapshot on sensitive sites, unconfirmed mail and password forms', async () => {
     for (const page of [
-      { ...fakePage(), summary: vi.fn(async () => ({ ...summary, url: 'https://www.paypal.com/myaccount' })) },
+      ...['www.paypal.com', 'mychart.example.org', 'mail.google.com', 'app.slack.com', 'vault.bitwarden.com'].map(host => ({
+        ...fakePage(), summary: async () => ({ ...summary, url: 'https://' + host + '/' }),
+      })),
       { ...fakePage(), summary: vi.fn(async () => ({ ...summary, passwordFieldInUse: true })) },
     ]) {
-      const { provider, inputs } = scripted([
-        { text: '', toolCalls: [patchCall('1', '', null, 'alter.log(1);')], stopReason: 'tool_use' },
-        { text: 'CSS only then.', toolCalls: [], stopReason: 'end_turn' },
-      ]);
-      await new AlterAgent(provider, page).run('x', { signal: new AbortController().signal, onEvent: () => {} });
-      const first = inputs[0]!;
-      expect(first.kind === 'user' && first.text).toMatch(/^Scripts: not allowed/);
-      const result = inputs[1]!;
-      expect(result.kind === 'tool_results' && result.results[0]).toMatchObject({ isError: true });
+      const { provider, inputs } = scripted([]);
+      await expect(new AlterAgent(provider, page).run('x', {
+        signal: new AbortController().signal, onEvent: () => {},
+      })).rejects.toThrow(/AI|warning/);
+      expect(inputs).toHaveLength(0);
+      expect(page.snapshot).not.toHaveBeenCalled();
       expect(page.preview).not.toHaveBeenCalled();
     }
+  });
+
+  it('never accepts a private-page acknowledgement as an override on a bank', async () => {
+    const url = 'https://secure.chase.com/';
+    const { provider, inputs } = scripted([]);
+    const page = { ...fakePage(), summary: async () => ({ ...summary, url }) };
+    await expect(new AlterAgent(provider, page).run('x', {
+      signal: new AbortController().signal, onEvent: () => {}, confirmedPrivateUrl: url,
+    })).rejects.toThrow(/AI is off/);
+    expect(inputs).toHaveLength(0);
+  });
+
+  it('limits mail consent to one URL, refuses scripts and drops the private transcript when leaving', async () => {
+    let url = 'https://example.com/messages/1';
+    const page = { ...fakePage(), summary: async () => ({ ...summary, url }) };
+    const done = { text: 'Done', toolCalls: [], stopReason: 'end_turn' as const };
+    const { provider, inputs } = scripted([
+      { text: '', toolCalls: [patchCall('1', '', null, 'alter.log("hi")')], stopReason: 'tool_use' },
+      done, done,
+    ]);
+    const sessions = vi.spyOn(provider, 'createSession');
+    const agent = new AlterAgent(provider, page);
+    const options = { signal: new AbortController().signal, onEvent: () => {}, confirmedPrivateUrl: url };
+    await agent.run('x', options);
+    const result = inputs[1]!;
+    expect(result.kind === 'tool_results' && result.results[0]!.content).toMatch(/Scripts are not allowed/);
+    expect(page.preview).not.toHaveBeenCalled();
+    url = 'https://example.com/messages/2';
+    await expect(agent.run('x', options)).rejects.toThrow(/warning/);
+    expect(inputs).toHaveLength(2);
+    url = 'https://example.com/feed';
+    await agent.run('x', options);
+    expect(sessions).toHaveBeenCalledTimes(2);
+    expect(sessions.mock.calls[1]![1]).toBeUndefined();
   });
 
   it('points out selectors that match nothing, so the model fixes them or says it could not verify', async () => {

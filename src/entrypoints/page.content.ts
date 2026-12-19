@@ -2,7 +2,7 @@ import { Applier } from '../content/applier';
 import { RuleRunner } from '../content/rules';
 import { describeArea, pickArea } from '../content/select-area';
 import { Widget } from '../content/widget';
-import { computedStyles, pageSummary, queryElements } from '../content/inspect';
+import { computedStyles, pageSummary, passwordFieldInUse, queryElements } from '../content/inspect';
 import { takeSnapshot } from '../content/snapshot';
 import { compare, graphicPairs, measure, type Measurement } from '../content/visual-check';
 import { readPageData, searchPageData, STOP_CAPTURE_EVENT } from '../content/page-data';
@@ -68,6 +68,8 @@ export default defineContentScript({
       switch (request.type) {
         case 'alter:ping':
           return { ok: true, pageKey: String(performance.timeOrigin) };
+        case 'alter:aiContext':
+          return { url: location.href, pageKey: String(performance.timeOrigin), passwordFieldInUse: passwordFieldInUse(document) };
         case 'alter:summary':
           return pageSummary(document, applier.state, (await getSettings()).captureSiteData);
         case 'alter:snapshot':

@@ -40,6 +40,7 @@ export function EmptyState({
   saved,
   defaults,
   model,
+  localOnly,
   hasKey,
   onPick,
   onAddPreset,
@@ -54,6 +55,7 @@ export function EmptyState({
   defaults: string[];
   model: ModelId;
   /** Without a key, only what needs no model is offered: presets and the built-in views. */
+  localOnly: boolean;
   hasKey: boolean;
   onPick: (text: string) => void;
   onAddPreset: (preset: Preset) => Promise<void>;
@@ -73,7 +75,7 @@ export function EmptyState({
     </section>
   );
 
-  if (!hasKey) return <WithoutKey {...{ tabId, hostname, saved, model, presets, onAddPreset, onKeySaved }} />;
+  if (localOnly || !hasKey) return <WithoutKey {...{ localOnly, tabId, hostname, saved, model, presets, onAddPreset, onKeySaved }} />;
 
   return (
     <div className="empty">
@@ -114,6 +116,7 @@ export function EmptyState({
 
 /** Without a key, only what needs no model: the site's presets and the built-in views that fit the page. */
 function WithoutKey({
+  localOnly,
   tabId,
   hostname,
   saved,
@@ -127,6 +130,7 @@ function WithoutKey({
   saved: Patch[];
   model: ModelId;
   presets: ReactNode;
+  localOnly: boolean;
   onAddPreset: (preset: Preset) => Promise<void>;
   onKeySaved: () => void;
 }) {
@@ -145,7 +149,7 @@ function WithoutKey({
           <PresetList presets={builtIns} onAdd={onAddPreset} />
         </section>
       )}
-      <section className="key-card" aria-labelledby="key-card-label" data-testid="key-card">
+      {!localOnly && <section className="key-card" aria-labelledby="key-card-label" data-testid="key-card">
         <p className="section-label" id="key-card-label">
           Describe your own changes
         </p>
@@ -156,7 +160,7 @@ function WithoutKey({
           </a>
         </p>
         <ApiKeyForm model={model} onSaved={onKeySaved} />
-      </section>
+      </section>}
     </div>
   );
 }

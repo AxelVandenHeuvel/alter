@@ -7,13 +7,14 @@ import { askPageIfPresent, ensurePageAgent } from '../../lib/page-client';
 import { addPatch } from '../../lib/patches';
 import { presetPatch, type Preset } from '../../lib/presets';
 import { registrationsSettled } from '../../lib/registration';
+import { aiRisk } from '../../lib/sensitive';
 import { getApiKey } from '../../lib/secrets';
 import { getSettings, updateSettings } from '../../lib/settings';
 import { captureArea, type Attachment } from './attachments';
 import { Composer } from './components/Composer';
 import { DefaultsBar } from './components/DefaultsBar';
 import { EmptyState } from './components/EmptyState';
-import { ArrowLeftIcon, CloseIcon, MinusIcon, PauseIcon, SettingsIcon } from './components/icons';
+import { AlertIcon, ArrowLeftIcon, CloseIcon, MinusIcon, PauseIcon, SettingsIcon } from './components/icons';
 import { Logo } from './components/Logo';
 import { Onboarding } from './components/Onboarding';
 import { SavedList } from './components/SavedList';
@@ -70,6 +71,11 @@ export function App() {
   }, [look]);
   const { hasKey, refresh: refreshKey } = useHasApiKey();
   const hostname = tab?.modifiable ? tab.hostname : null;
+  const risk = tab && hostname ? aiRisk(tab.url) : 'normal';
+  const [confirmedUrl, setConfirmedUrl] = useState<string | null>(null);
+  const localOnly = risk === 'blocked' || (risk === 'warn' && confirmedUrl !== tab?.url);
+  // Drop consent on in-page navigation too, including a later return to this URL.
+  if (confirmedUrl !== null && confirmedUrl !== tab?.url) setConfirmedUrl(null);
   const granted = useHostPermission(hostname);
   const patches = useSavedPatches(hostname);
   const key = tab && hostname ? conversationKey(tab.id, hostname) : null;
@@ -104,7 +110,7 @@ export function App() {
   }, [tabId]);
 
   // ⌘↵ (Ctrl+↵) saves the change being previewed, from anywhere in the panel.
-  const savableId = previewRecord?.state === 'preview' && !conversation?.running ? previewRecord.id : null;
+  const savableId = !localOnly && previewRecord?.state === 'preview' && !conversation?.running ? previewRecord.id : null;
   useEffect(() => {
     if (!key || !savableId) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -123,8 +129,8 @@ export function App() {
     Boolean(hostname) && (granted || (await chrome.permissions.request({ origins: [originPattern(hostname!)] })));
 
   const send = async (text: string, attachments: Attachment[] = []): Promise<boolean> => {
-    if (!tab || !hostname || !(await ensureAccess())) return false;
-    void conversations.send(tab.id, hostname, text, createProvider, attachments);
+    if (localOnly || !tab || !hostname || !(await ensureAccess())) return false;
+    void conversations.send(tab.id, hostname, text, createProvider, attachments, confirmedUrl ?? undefined);
     return true;
   };
 
@@ -142,7 +148,7 @@ export function App() {
     await ensurePageAgent(tab.id).catch(() => undefined);
   };
 
-  const inChat = view === 'chat' && hasKey && hostname !== null;
+  const inChat = view === 'chat' && !localOnly && hasKey && hostname !== null;
   const hasThread = (conversation?.items.length ?? 0) > 0;
   const lastMessage = conversation?.items.findLast((item) => item.kind === 'user')?.text ?? null;
 
@@ -217,7 +223,23 @@ export function App() {
       {view === 'chat' && hostname && <SiteRules key={hostname} hostname={hostname} rules={settings.rules} paused={settings.paused} health={health} />}
 
       {/* Keyed by view, so switching between the conversation and Settings starts at the top. */}
-      <main className="main" key={view}>
+      <main className="main" key={view + risk + localOnly}>
+        {view === 'chat' && tab && risk !== 'normal' && (
+          <section role="alert" className="privacy-alert">
+            <strong><AlertIcon size={19} />{risk === 'blocked' ? 'AI is off on this page' : 'Private messages may be shared'}</strong>
+            <p>{risk === 'blocked'
+              ? 'Alter blocks AI requests here to protect sensitive information. Built-in changes stay local.'
+              : 'AI requests can send messages, names and other private details on this page to Anthropic, even if you only ask for a style change.'}</p>
+            {risk === 'warn' && (localOnly ? (
+              <button className="button secondary" type="button" onClick={() => setConfirmedUrl(tab.url)}>Allow AI on this page</button>
+            ) : (
+              <button className="button secondary" type="button" onClick={() => {
+                if (key) conversations.stop(key);
+                setConfirmedUrl(null);
+              }}>Turn off AI here</button>
+            ))}
+          </section>
+        )}
         {view === 'settings' ? (
           <SettingsView
             settings={settings}
@@ -228,7 +250,7 @@ export function App() {
           />
         ) : !hostname ? (
           hasKey ? <Unsupported /> : <Onboarding settings={settings} onKeySaved={refreshKey} />
-        ) : conversation && hasThread ? (
+        ) : !localOnly && conversation && hasThread ? (
           <Thread
             conversation={conversation}
             scriptsAvailable={scriptsAvailable}
@@ -245,6 +267,7 @@ export function App() {
             saved={patches}
             defaults={settings.defaults}
             model={settings.model}
+            localOnly={localOnly}
             hasKey={hasKey}
             onPick={(text) => void send(text)}
             onAddPreset={addPreset}

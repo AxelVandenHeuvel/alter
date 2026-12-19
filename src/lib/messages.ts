@@ -78,6 +78,7 @@ export interface StylesResult {
 
 export type PageRequest =
   | { type: 'alter:ping' }
+  | { type: 'alter:aiContext' }
   | { type: 'alter:summary' }
   | { type: 'alter:snapshot'; focusTerms: string[]; maxChars: number }
   | { type: 'alter:query'; selector: string }
@@ -106,6 +107,7 @@ export type PageRequest =
 export interface PageResponses {
   /** pageKey identifies this page load (its document's creation time); it changes on reload or navigation. */
   'alter:ping': { ok: true; pageKey: string };
+  'alter:aiContext': { url: string; pageKey: string; passwordFieldInUse: boolean };
   'alter:summary': PageSummary;
   'alter:snapshot': { text: string; truncated: boolean; matchedFocus: number };
   'alter:query': QueryResult;

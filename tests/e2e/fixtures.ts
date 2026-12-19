@@ -372,7 +372,7 @@ export const test = base.extend<Fixtures>({
   },
   openPanel: async ({ context, serviceWorker, extensionId, site }, use) => {
     const tabId = await serviceWorker.evaluate(async (url) => {
-      const [tab] = await chrome.tabs.query({ url });
+      const [tab] = await chrome.tabs.query({ url: url.split('#')[0] });
       return tab!.id!;
     }, site.url());
     await use(async () => {
@@ -504,7 +504,7 @@ export async function focusView(page: Page) {
  */
 export async function openFloatingPanel(site: Page, serviceWorker: Worker) {
   await serviceWorker.evaluate(async (url) => {
-    const [tab] = await chrome.tabs.query({ url });
+    const [tab] = await chrome.tabs.query({ url: url.split('#')[0] });
     const tabId = tab!.id!;
     const running = await chrome.tabs.sendMessage(tabId, { type: 'alter:ping' }).catch(() => undefined);
     if (!running) await chrome.scripting.executeScript({ target: { tabId }, files: ['/content-scripts/page.js'] });

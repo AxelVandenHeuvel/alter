@@ -8,7 +8,7 @@ import { checkJs } from '../lib/js-safety';
 import type { DataSearch } from '../content/page-data';
 import type { PageSummary, QueryResult, StylesResult } from '../lib/messages';
 import type { Patch, PatchContent } from '../lib/patches';
-import { isSensitiveHost } from '../lib/sensitive';
+import { aiRisk, isSensitiveHost } from '../lib/sensitive';
 import type { ScriptReport } from '../lib/userscripts';
 import { focusTermsFor, formatPageContext, formatSavedChanges, formatScreenshots, SYSTEM_PROMPT } from './prompt';
 import type { ImageInput, ModelProvider, ModelSession, TokenUsage, ToolCall, ToolOutcome, TurnInput } from './provider';
@@ -95,8 +95,10 @@ export interface RunOptions {
   onEvent: (event: AgentEvent) => void;
   /** What the user pointed at, attached to this request. */
   screenshots?: Screenshot[];
+  /** In-memory acknowledgement scoped to the exact mail or messaging URL. */
+  confirmedPrivateUrl?: string;
   /** Runs before every model call; throw to stop the run (e.g. a spending limit was reached). */
-  beforeTurn?: () => void | Promise<void>;
+  beforeTurn?: (url: string) => void | Promise<void>;
 }
 
 export interface AgentReply {
@@ -173,8 +175,7 @@ export class AlterAgent {
     };
   }
 
-  async run(request: string, { signal, onEvent, screenshots = [], beforeTurn }: RunOptions): Promise<AgentReply> {
-    this.session ??= this.provider.createSession({ system: SYSTEM_PROMPT, tools: TOOL_SPECS }, this.savedSession);
+  async run(request: string, { signal, onEvent, screenshots = [], confirmedPrivateUrl, beforeTurn }: RunOptions): Promise<AgentReply> {
     const proposalBefore = this.latest;
     this.flaggedPreviews = 0;
 
@@ -182,7 +183,23 @@ export class AlterAgent {
     const [summary, saved] = await Promise.all([this.page.summary(), this.page.savedPatches()]);
     this.saved = saved;
     const hostname = hostnameOf(summary.url) ?? '';
-    this.scriptsAllowed = !isSensitiveHost(hostname) && !summary.passwordFieldInUse;
+    const risk = aiRisk(summary.url);
+    if (risk === 'blocked' || summary.passwordFieldInUse) {
+      throw new Error('AI is off on sensitive pages and while a password field is in use. Built-in changes still work.');
+    }
+    if (risk === 'warn' && confirmedPrivateUrl !== summary.url) {
+      throw new Error('Review the private message warning before using AI here.');
+    }
+    // Never carry private messages or images into another route in a single-page app.
+    if (this.lastUrl && this.lastUrl !== summary.url && (risk === 'warn' || aiRisk(this.lastUrl) === 'warn')) {
+      this.session = null;
+      this.savedSession = undefined;
+      this.lastSaved = null;
+      this.latest = null;
+      this.latestId = null;
+    }
+    this.session ??= this.provider.createSession({ system: SYSTEM_PROMPT, tools: TOOL_SPECS }, this.savedSession);
+    this.scriptsAllowed = risk === 'normal' && !isSensitiveHost(hostname);
     const parts: string[] = [];
     if (summary.url !== this.lastUrl) {
       // First turn, or the user navigated: give the model a fresh look at the page.
@@ -208,7 +225,8 @@ export class AlterAgent {
     let input: TurnInput = { kind: 'user', text, images: screenshots.map((s) => s.image) };
     for (let turn = 0; turn < MAX_TURNS; turn++) {
       if (signal.aborted) throw new DOMException('Cancelled', 'AbortError');
-      await beforeTurn?.();
+      await beforeTurn?.(summary.url);
+      signal.throwIfAborted();
       onEvent({ type: 'status', text: turn === 0 ? 'Thinking' : 'Working' });
       const result = await this.session.send(input, signal, {
         onProgress: (note) => onEvent({ type: 'progress', text: note }),
