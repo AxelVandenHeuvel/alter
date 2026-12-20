@@ -18,7 +18,7 @@ The ordinary `npm run zip` still produces the manual GitHub release.
 ## Listing assets
 
 Use [the listing draft](store/listing.md) and [the artwork](store/artwork/).
-Run `node scripts/store-assets.mjs` to render both promotional tiles and three screenshots from the original demo recordings.
+Run `node scripts/store-assets.mjs` to render both promotional tiles and three screenshots from the current demo recordings.
 Use `public/icon/128.png` for the store icon.
 
 ## Permission audit

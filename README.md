@@ -17,7 +17,8 @@ Alter can also run one-time actions on the page you're on, like downloading a po
 
 ![Alter writes a one-time script, asks to run it, and saves the Wikipedia article as Hacker_News.md](docs/demo/download-article.gif)
 
-The recordings are real runs with Claude Sonnet, with the wait while it works sped up.
+These demos use the extension with scripted AI replies on local copies of Hacker News and Wikipedia and a recreation of the Ars Technica layout.
+The previews, saves and file download run in Chrome.
 
 ## Install
 
@@ -76,7 +77,7 @@ Your saved changes and key are kept, since Chrome ties them to that folder.
 - In the message box, the up arrow brings back your last message; **Esc** tucks the panel away into the corner button, conversation intact.
 - The toolbar icon shows how many saved changes are on for the site you're on, so it's always clear when a site looks different because of Alter.
 - Settings lists every site you've changed, so you can clear one without visiting it, and shows the keyboard shortcut (changeable at `chrome://extensions/shortcuts`).
-- Alter itself comes in three looks, picked at the bottom of Settings: Plain (black and white), Patchwork (fabric scraps stitched together), and Selvedge (raw denim and leather).
+- Alter itself comes in three looks, picked at the bottom of Settings: Plain (paper and red stitching), Patchwork (fabric scraps stitched together), and Selvedge (raw denim and leather).
 
 ## How it works
 

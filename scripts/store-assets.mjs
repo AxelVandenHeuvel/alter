@@ -36,7 +36,7 @@ try {
     body::after {display:none}
     video {width:100%;height:100%;border:0;box-shadow:none}
   `});
-  for (const [file, time] of [['hacker-news-dark',10], ['hide-sidebar',14], ['download-article',11]]) {
+  for (const [file, time] of [['hacker-news-dark',7], ['hide-sidebar',1.5], ['download-article',11]]) {
     await page.evaluate(async ({file,time}) => {
       const video = document.createElement('video');
       video.muted = true;
