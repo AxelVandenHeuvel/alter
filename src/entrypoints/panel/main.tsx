@@ -4,6 +4,7 @@ import '@fontsource-variable/inter';
 import { App } from './App';
 import { restoreLook } from './look';
 import './styles.css';
+import './plain.css';
 import './patchwork.css';
 import './selvedge.css';
 

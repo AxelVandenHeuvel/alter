@@ -199,7 +199,7 @@ export function ProposalCard({
             Discard
           </button>
           <button className="button primary" type="button" disabled={busy} onClick={act(onSave)} title={`Save for ${hostname}`} aria-keyshortcuts="Meta+Enter Control+Enter">
-            <span className="button-label">Save for {hostname}</span>
+            <span className="button-label" data-long-host={hostname.length > 13 || undefined}>Save for {hostname}</span>
             <kbd className="button-kbd" aria-hidden="true">
               {SAVE_SHORTCUT}
             </kbd>

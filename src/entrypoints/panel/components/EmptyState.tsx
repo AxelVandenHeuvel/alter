@@ -34,6 +34,23 @@ function usePageSummary(tabId: number): PageSummary | null | undefined {
   return state?.tabId === tabId ? state.summary : undefined;
 }
 
+function SiteHeading({ hostname }: { hostname: string }) {
+  return (
+    <>
+      <svg className="cut-line" viewBox="0 0 344 40" aria-hidden="true" fill="none" stroke="currentColor">
+        <path d="M0 27C60 27 92 7 141 18S208 36 253 22M309 18H344" strokeDasharray="5 5" />
+        <g transform="translate(254 2) rotate(-6 28 18)">
+          <ellipse cx="10" cy="9" rx="9" ry="6" strokeWidth="2.5" />
+          <ellipse cx="12" cy="28" rx="7" ry="6" strokeWidth="2.5" />
+          <path fill="currentColor" d="M16 11L60 25Q51 28 29 20L16 14ZM16 24L60 10Q55 15 31 20L18 26Z" />
+          <circle cx="30" cy="18" r="2" fill="var(--bg)" />
+        </g>
+      </svg>
+      <h2>What should <span>{hostname}</span> look like?</h2>
+    </>
+  );
+}
+
 export function EmptyState({
   tabId,
   hostname,
@@ -79,7 +96,7 @@ export function EmptyState({
 
   return (
     <div className="empty">
-      <h2>What should {hostname} look like?</h2>
+      <SiteHeading hostname={hostname} />
       <p className="empty-lead">Describe a change below, or start from one of these.</p>
 
       {presets}
@@ -138,7 +155,7 @@ function WithoutKey({
   const builtIns = summary ? notYetAdded(builtInPresetsFor(summary), saved) : [];
   return (
     <div className="empty">
-      <h2>What should {hostname} look like?</h2>
+      <SiteHeading hostname={hostname} />
       <p className="empty-lead">Add a ready-made change. It applies right away and stays every time you visit.</p>
       {presets}
       {builtIns.length > 0 && (

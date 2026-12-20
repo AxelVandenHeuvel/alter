@@ -1,8 +1,6 @@
-/*
- * Alter's panel. A quiet, precise tool: neutral surfaces separated by hairlines,
- * one type family on a small scale, and full-contrast ink (black on light, white
- * on dark) reserved for what matters (the main action, what's live on the page, links).
- */
+/* Shared layout and fallback colors for the three panel looks. */
+
+.cut-line { display: none; }
 
 :root {
   --font: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
@@ -16,7 +14,6 @@
   --text: #18181b;
   --text-muted: #67676f;
   --text-faint: #a0a0a8;
-  /* Ink: the panel is black, white, and gray. Keep in step with src/lib/brand.ts. */
   --accent: #18181b;
   --accent-hover: #3f3f46;
   --accent-soft: #ececee;
