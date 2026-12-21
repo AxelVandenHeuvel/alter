@@ -1,5 +1,13 @@
 import { expect, test } from './fixtures';
 
+test('Plain keeps its charcoal background in both system themes', async ({ panel }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await panel.emulateMedia({ colorScheme });
+    await expect(panel.locator('body')).toHaveCSS('background-color', 'rgb(21, 22, 25)');
+    await expect(panel.locator('html')).toHaveCSS('color-scheme', 'dark');
+  }
+});
+
 test('the panel is Plain until another look is picked in Settings, and keeps it when reopened', async ({ panel, openPanel }) => {
   const html = panel.locator('html');
   await expect(html).toHaveAttribute('data-look', 'plain');

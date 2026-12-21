@@ -31,11 +31,11 @@ const STYLES = `
   overflow: hidden;
   box-shadow: 0 16px 48px rgba(16, 16, 20, 0.18), 0 2px 6px rgba(16, 16, 20, 0.08);
   border: 1px solid rgba(16, 16, 20, 0.1);
-  background: #f8f4e8;
-  color-scheme: light;
+  background: #151619;
+  color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  .card { background: #211f1b; border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5); color-scheme: dark; }
+  .card { border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5); }
 }
 .card.hidden, .pill.hidden { display: none; }
 iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
@@ -59,8 +59,8 @@ iframe { display: block; width: 100%; height: 100%; border: 0; background: trans
   padding: 0 14px 0 9px;
   border: 1px solid rgba(16, 16, 24, 0.12);
   border-radius: 999px;
-  background: #f8f4e8;
-  color: #17171c;
+  background: #151619;
+  color: #f4f4f6;
   font: 600 13px/1 ${BRAND.font};
   box-shadow: 0 6px 20px rgba(16, 16, 24, 0.18);
   cursor: pointer;
@@ -69,16 +69,15 @@ iframe { display: block; width: 100%; height: 100%; border: 0; background: trans
 .pill:not([data-look]) {
   font: bold italic 22px/1 'Times New Roman', serif;
   letter-spacing: -0.05em;
-  border-color: #c7321c;
+  border-color: #41444d;
   border-radius: 6px;
 }
-.pill:not([data-look]) img { transform: rotate(-35deg); }
-.pill:hover { background: #eee7d6; }
-.pill:focus-visible { outline: 2px solid ${BRAND.accent}; outline-offset: 2px; }
+.pill:not([data-look]) img { filter: brightness(1.7); }
+.pill:hover { background: #292b31; }
+.pill:focus-visible { outline: 2px solid ${BRAND.accentOnDark}; outline-offset: 2px; }
 @media (prefers-color-scheme: dark) {
-  .pill { background: #211f1b; color: #ececf1; border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); }
+  .pill { color: #ececf1; border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); }
   .pill:hover { background: #2a2a31; }
-  .pill:focus-visible { outline-color: ${BRAND.accentOnDark}; }
 }
 
 /*

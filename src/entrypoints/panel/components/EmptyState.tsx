@@ -4,9 +4,8 @@ import type { PageSummary } from '../../../lib/messages';
 import type { Patch } from '../../../lib/patches';
 import { builtInPresetsFor, notYetAdded, sitePresetsFor, type Preset } from '../../../lib/presets';
 import type { ModelId } from '../../../lib/settings';
-import { useToggleShortcut } from '../hooks';
 import { ApiKeyForm } from './ApiKeyForm';
-import { CropIcon, ExternalIcon } from './icons';
+import { ExternalIcon } from './icons';
 import { PresetList } from './PresetList';
 
 /** How long to wait for the page before giving up on suggestions that fit it. */
@@ -32,23 +31,6 @@ function usePageSummary(tabId: number): PageSummary | null | undefined {
     };
   }, [tabId]);
   return state?.tabId === tabId ? state.summary : undefined;
-}
-
-function SiteHeading({ hostname }: { hostname: string }) {
-  return (
-    <>
-      <svg className="cut-line" viewBox="0 0 344 40" aria-hidden="true" fill="none" stroke="currentColor">
-        <path d="M0 27C60 27 92 7 141 18S208 36 253 22M309 18H344" strokeDasharray="5 5" />
-        <g transform="translate(254 2) rotate(-6 28 18)">
-          <ellipse cx="10" cy="9" rx="9" ry="6" strokeWidth="2.5" />
-          <ellipse cx="12" cy="28" rx="7" ry="6" strokeWidth="2.5" />
-          <path fill="currentColor" d="M16 11L60 25Q51 28 29 20L16 14ZM16 24L60 10Q55 15 31 20L18 26Z" />
-          <circle cx="30" cy="18" r="2" fill="var(--bg)" />
-        </g>
-      </svg>
-      <h2>What should <span>{hostname}</span> look like?</h2>
-    </>
-  );
 }
 
 export function EmptyState({
@@ -81,7 +63,6 @@ export function EmptyState({
 }) {
   const site = sitePresetsFor(hostname);
   const sitePresets = site ? notYetAdded(site.presets, saved) : [];
-  const shortcut = useToggleShortcut();
 
   const presets = sitePresets.length > 0 && (
     <section className="suggestions" aria-labelledby="presets-label" data-testid="presets">
@@ -92,12 +73,11 @@ export function EmptyState({
     </section>
   );
 
-  if (localOnly || !hasKey) return <WithoutKey {...{ localOnly, tabId, hostname, saved, model, presets, onAddPreset, onKeySaved }} />;
+  if (localOnly || !hasKey) return <WithoutKey {...{ localOnly, tabId, saved, model, presets, onAddPreset, onKeySaved }} />;
 
   return (
     <div className="empty">
-      <SiteHeading hostname={hostname} />
-      <p className="empty-lead">Describe a change below, or start from one of these.</p>
+      <h2>What would you change?</h2>
 
       {presets}
 
@@ -116,17 +96,6 @@ export function EmptyState({
           <p className="suggestions-empty">Requests you make on many sites, ready in one click on every site.</p>
         )}
       </section>
-
-      <ul className="tips">
-        <li>
-          <CropIcon size={13} /> Point at part of the page to show what you mean
-        </li>
-        {shortcut && (
-          <li>
-            <kbd>{shortcut}</kbd> Open or close Alter on any page
-          </li>
-        )}
-      </ul>
     </div>
   );
 }
@@ -135,7 +104,6 @@ export function EmptyState({
 function WithoutKey({
   localOnly,
   tabId,
-  hostname,
   saved,
   model,
   presets,
@@ -143,7 +111,6 @@ function WithoutKey({
   onKeySaved,
 }: {
   tabId: number;
-  hostname: string;
   saved: Patch[];
   model: ModelId;
   presets: ReactNode;
@@ -155,8 +122,8 @@ function WithoutKey({
   const builtIns = summary ? notYetAdded(builtInPresetsFor(summary), saved) : [];
   return (
     <div className="empty">
-      <SiteHeading hostname={hostname} />
-      <p className="empty-lead">Add a ready-made change. It applies right away and stays every time you visit.</p>
+      <h2>Ready-made changes</h2>
+      <p className="empty-lead">Apply a change now and keep it for future visits.</p>
       {presets}
       {builtIns.length > 0 && (
         <section className="suggestions suggestions--page" aria-labelledby="built-in-label" data-testid="built-in-presets">

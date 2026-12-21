@@ -4,7 +4,8 @@ const promoDisplay = (page: import('@playwright/test').Page) =>
   page.locator('[data-testid="promo"]').evaluate((el) => getComputedStyle(el).display);
 
 test('shows the empty state for the current site', async ({ panel }) => {
-  await expect(panel.getByRole('heading', { name: 'What should alter.test look like?' })).toBeVisible();
+  await expect(panel.locator('.header-host')).toHaveText('alter.test');
+  await expect(panel.getByRole('heading', { name: 'What would you change?' })).toBeVisible();
   await expect(panel.getByRole('button', { name: 'Create a dark mode' })).toBeVisible();
 });
 
@@ -114,7 +115,7 @@ test('reloading the page ends the conversation and its preview, even with Alter 
   await expect.poll(() => promoDisplay(site)).toBe('block');
 
   const reopened = await openPanel();
-  await expect(reopened.getByRole('heading', { name: 'What should alter.test look like?' })).toBeVisible();
+  await expect(reopened.getByRole('heading', { name: 'What would you change?' })).toBeVisible();
 });
 
 test('in-page navigation keeps the conversation', async ({ panel, site }) => {
@@ -156,7 +157,8 @@ test('dark mode never injects scripts into the page, even on strict sites', asyn
     if (message.text().includes('Content Security Policy')) violations.push(message.text());
   });
   await site.goto('https://strict.test/');
-  await expect(panel.getByRole('heading', { name: 'What should strict.test look like?' })).toBeVisible();
+  await expect(panel.locator('.header-host')).toHaveText('strict.test');
+  await expect(panel.getByRole('heading', { name: 'What would you change?' })).toBeVisible();
 
   await ask(panel, 'create a dark mode');
   await expect
