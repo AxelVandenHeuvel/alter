@@ -26,10 +26,14 @@ em { color:var(--red) }
 .button:hover { background:#a32716; text-decoration:none }
 .button svg { width:22px; fill:none; stroke:currentColor; stroke-width:1.7 }
 .watch { text-decoration:underline; text-underline-offset:5px }
-.art { position:absolute; width:45%; right:0; bottom:7%; mix-blend-mode:multiply }
+/* Blend against the paper inside the artwork, even on a separate compositing layer. */
+.art { position:absolute; width:45%; right:0; bottom:7%; isolation:isolate; background:var(--paper) }
 .art img { display:block; width:100%; height:auto; transition:transform .45s }
-.art:hover img { transform:translate(-3%,2%) rotate(-3deg) }
+@media(hover:hover) and (min-width:761px) {
+  .art:hover img { transform:translate(-3%,2%) rotate(-3deg) }
+}
 .art svg { position:absolute; inset:0; overflow:visible; pointer-events:none; fill:none; stroke:var(--ink); stroke-dasharray:8 7; stroke-width:1.4 }
+.cut-mobile { display:none }
 .art img { mix-blend-mode:multiply; filter:contrast(1.08) }
 .tape { height:36px; color:var(--red); border-block:1px solid; background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 10px) top/100% 9px no-repeat,repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 50px) top/100% 17px no-repeat,repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 100px) top/100% 26px no-repeat }
 .split { display:grid; grid-template-columns:36% 58%; gap:6%; padding:86px 0 }
@@ -63,9 +67,14 @@ summary { cursor:pointer; font-weight:bold }
   .hero { padding:42px 0 20px }
   .copy,.hero p { width:auto }
   h1 { font-size:16vw; margin:15px 0 20px }
-  .actions { margin-top:22px; flex-wrap:wrap }
-  .art { position:relative; bottom:auto; margin:18px 0 0 auto; width:72%; display:block }
+  /* The handle sits beside the links. Keep the empty space above it tappable. */
+  .copy { pointer-events:none }
+  .copy :is(.label,h1,p,a) { pointer-events:auto }
+  .actions { margin-top:22px; flex-direction:column; align-items:flex-start }
+  .art { position:relative; bottom:auto; margin:-58px 0 0 auto; width:68%; display:block }
   .art svg { stroke-width:2 }
+  .cut-desktop { display:none }
+  .cut-mobile { display:block }
   .split { display:block; padding:48px 0 }
   h2 { font-size:12vw; margin:14px 0 22px }
   figure,#install ol { margin-top:28px }
