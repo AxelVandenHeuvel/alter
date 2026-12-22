@@ -71,6 +71,13 @@ summary { cursor:pointer; font-weight:bold }
   figure,#install ol { margin-top:28px }
   button { padding:13px 0 }
 }
+@media(max-width:360px) {
+  header { font-size:12px }
+  nav { gap:10px }
+  .brand { font-size:30px }
+  .brand img { width:24px; height:24px; margin-right:4px }
+  .install { padding:6px }
+}
 @media(prefers-reduced-motion:reduce) {
   .art:hover img { transform:none }
 }
