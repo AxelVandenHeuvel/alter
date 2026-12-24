@@ -30,7 +30,9 @@ em { color:var(--red) }
 .art { position:absolute; width:45%; right:0; bottom:7% }
 .art img { display:block; width:100%; height:auto; transition:transform .45s }
 @media(hover:hover) and (min-width:761px) {
-  .art:hover img { transform:translate(-3%,2%) rotate(-3deg) }
+  /* In the 500-unit viewBox the blades meet at (174,314). Slide that point to (155,328). */
+  .art img { transform-origin:34.8% 62.8% }
+  .art:hover img { transform:translate(-3.8%,2.8%) rotate(-3deg) }
 }
 .art svg { position:absolute; inset:0; overflow:visible; pointer-events:none; fill:none; stroke:var(--ink); stroke-dasharray:8 7; stroke-width:1.4 }
 .cut-mobile { display:none }
