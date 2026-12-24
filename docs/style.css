@@ -12,6 +12,8 @@ header { border-bottom:1px solid }
 .brand { font:bold italic 46px/.95 'Times New Roman',serif; letter-spacing:-3px }
 .brand img { filter:brightness(.16); transform:rotate(-35deg); margin-right:6px }
 nav { gap:36px }
+.install, .watch { display:inline-flex; align-items:center; gap:.4em; white-space:nowrap }
+.chevron { width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
 .install { border:1px solid; padding:9px 20px; border-radius:4px }
 .install:hover { background:var(--ink); color:var(--paper); text-decoration:none }
 /* Keep the paper behind the entire sweep of the scissors on hover. */
