@@ -14,23 +14,24 @@
     <a href="../">Back to Alter ↑</a>
   </header>
   <main class="policy wrap">
-    <div class="label">Effective December 18, 2026</div>
+    <div class="label">Effective December 28, 2026</div>
     <h1>Privacy <em>policy</em></h1>
     <p>Alter is a Chrome extension by Axel Vandenheuvel. You can use built-in changes and rules without an account or an AI provider. Alter has no analytics, advertising trackers, or developer server that collects your browsing activity.</p>
 
     <h2>What stays in Chrome</h2>
     <p>Alter checks the current tab and page to show the right controls, apply changes, and clear previews when you navigate. Saved changes include the site, your original request, and the code or settings needed to repeat it. Chrome stores those changes, preferences, rules, estimated spending and cached update and exchange rate information in your browser profile.</p>
-    <p>In the Chrome Web Store build, <b>Use site data</b> is off by default. If you turn it on in Settings, Alter can temporarily copy JSON when you open Alter and at page load on sites with saved changes. Reload open pages after changing this setting. In the original GitHub 0.3.1 release, copying can start when you open Alter or load a site you individually authorized or customized, without this switch. This lets changes use details the site has loaded but hasn’t displayed. These copies can contain personal data and live in the page’s memory. Granting access to all sites for rules alone does not start this copying everywhere.</p>
+    <p>In GitHub v0.3.2 and the Chrome Web Store build, <b>Use site data</b> is off by default. If you turn it on in Settings, Alter can temporarily copy JSON when you open Alter and at page load on sites with saved changes. Reload open pages after changing this setting. In the original GitHub 0.3.1 release, copying can start when you open Alter or load a site you individually authorized or customized, without this switch. This lets changes use details the site has loaded but hasn’t displayed. These copies can contain personal data and live in the page’s memory. Granting access to all sites for rules alone does not start this copying everywhere.</p>
     <p>Alter compares screenshots locally to check whether a preview hid text or graphics. Those automatic screenshots stay in your browser. Images you choose to attach are different.</p>
 
     <h2>When you use Claude</h2>
     <p>Alter sends your key directly to Anthropic for verification and authentication and stores it in the extension’s IndexedDB. Your use of the API is subject to <a href="https://www.anthropic.com/legal/privacy">Anthropic’s privacy policy</a> and your account terms.</p>
-    <p>In the store build, you must agree to data sharing before verifying a new key. When you ask Claude to make a change, Alter sends Anthropic the information it needs to create and check that change. The following information may be included.</p>
+    <p>In GitHub v0.3.2 and the Chrome Web Store build, you must agree to data sharing before verifying a new key. When you ask Claude to make a change, Alter sends Anthropic the information it needs to create and check that change. The following information may be included.</p>
     <ul>
       <li>Your prompt, conversation history, relevant saved changes, pasted images and selected screenshots.</li>
-      <li>The page address, title, outline, layout, styles, text and a summary of available site data. The store build omits credentials, query strings and fragments from the address in the page summary. The original GitHub 0.3.1 release includes the full URL.</li>
+      <li>The page address, title, outline, layout, styles, text and a summary of available site data. GitHub v0.3.2 and the store build omit credentials, query strings and fragments from the address in the page summary. The original GitHub 0.3.1 release includes the full URL.</li>
       <li>Results of Claude’s page inspections, including excerpts of loaded data, preview measurements, and script reports.</li>
     </ul>
+    <p>Starting with GitHub v0.3.2, Alter blocks AI requests on recognized financial, healthcare, sign-in and password-manager pages and when it detects a password field in use. On recognized email and messaging pages, you must explicitly allow AI for the current page. The permission resets when you close the panel or the page address changes. Detection can miss sensitive pages.</p>
     <p>The outline skips form values and filters email addresses and long numbers. Private information can still appear in URLs, images, page text and inspection results. Avoid AI requests on pages with information you don’t want to share.</p>
 
     <h2>Scripts and approvals</h2>
